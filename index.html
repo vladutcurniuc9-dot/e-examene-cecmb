@@ -178,6 +178,10 @@ mark{background:#ffd54a;color:#0b1b3d;border-radius:4px;padding:0 2px}
 html{-webkit-tap-highlight-color:transparent;scroll-behavior:auto;color-scheme:dark}
 body{min-height:100dvh;background:radial-gradient(ellipse at 12% 0%,#225fc3 0%,transparent 52%),linear-gradient(145deg,#133f93,#07183e 80%);line-height:1.5}
 .app{max-width:800px;padding:24px 20px 32px}header{gap:12px;margin-bottom:22px}header .t{font-size:1.15rem}header .t small{font-size:.8rem;font-weight:600;margin-top:4px}header .ico{flex:none}
+#top .t{min-width:0}
+#top .header-settings{flex:none;border:1px solid #90ceff;background:#153b77;color:#fff;border-radius:999px;padding:0 14px;min-height:44px;font-size:.9rem;font-weight:750;white-space:nowrap}
+#top .header-settings:hover{background:#234f90}
+@media(max-width:440px){#top:has(.header-settings:not([hidden])){gap:8px;flex-wrap:wrap}#top:has(.header-settings:not([hidden])) .t{flex:1 0 calc(100% - 72px)}#top .header-settings{margin-left:auto}}
 button,a,[role=button]{touch-action:manipulation}button{user-select:none}button:disabled{cursor:default}button, input, select, textarea{font-family:inherit}input,select,textarea{font-size:max(16px,1rem)}
 button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #ffe18a;outline-offset:4px}a{color:#a5e5ff}button{overflow-wrap:anywhere}
 .tile,.pill,.opt,.ico,.star,.sbar,.sr-main,.sr-pin{animation:none;transition:transform 120ms var(--ease-out),opacity 160ms var(--ease-out);box-shadow:none}
@@ -268,7 +272,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,su
 <header id="top" class="hide">
 <img id="logo" alt="Colegiul de Medicină">
 <div class="t">Consiliul Elevilor CMB<small id="crumb"></small><small id="syncst"></small></div>
-<button class="ico" id="homeBtn" aria-label="Acasă">⌂</button>
+<button type="button" class="header-settings" id="settingsBtn" data-study="settings" hidden>⚙ Setări</button><button class="ico" id="homeBtn" aria-label="Acasă">⌂</button>
 </header>
 <main id="main" tabindex="-1"></main>
 </div>
@@ -1468,6 +1472,7 @@ view=function(h,c=''){
   const same=key===viewKey,top=scrollY,active=document.activeElement;
   const focusData=active&&$('#main').contains(active)?{a:active.dataset.a,d:active.dataset.d,k:active.dataset.k,x:active.dataset.x}:null;
   baseView(h,c);viewKey=key;applyPreferences();
+  const settingsButton=$('#settingsBtn');if(settingsButton){settingsButton.hidden=!U?.year||profile?.active===false;settingsButton.textContent=U?.language==='ru'?'⚙ Настройки':'⚙ Setări'}
   if(U){const label=$('#top .t');if(label&&label.firstChild?.nodeType===3)label.firstChild.textContent='E-Examene CECMB';}
   if(!$('#page-footer')){const f=document.createElement('div');f.id='page-footer';$('.app').append(f)}$('#page-footer').innerHTML=footer();
   if(same){window.scrollTo(0,top);if(focusData){const candidates=[...$('#main').querySelectorAll('button,input,select')];const next=candidates.find(e=>!e.disabled&&['a','d','k','x'].every(k=>e.dataset[k]===focusData[k]));next?.focus({preventScroll:true})}}
@@ -1477,22 +1482,109 @@ function checkpoint(){if(!U)return;if(S){if(S.mode!=='flash')readT();P.resume={t
 function touchProgress(){revision++;P._dirty=true;writeLocal();schedulePush()}
 saveP=function(){checkpoint();touchProgress()};
 schedulePush=function(){if(!U)return;if(U.guest){setSync('Previzualizare · salvat local');return}setSync(navigator.onLine?'Salvat local · sincronizare…':'Offline · salvat local');clearTimeout(SYNC_T);SYNC_T=setTimeout(pushP,650)};
-let cloudBase=null;
+let cloudBase=null,practiceResetUser=null,practiceResetCheck=null;
+const practiceGeneration=data=>Number(data?._practiceReset)||0;
+const practiceL=(ro,ru)=>U?.language==='ru'?ru:ro;
+function clearLocalPractice(userId){
+  for(const key of ['anatomy-ru-pdf1','nursing-ru','calculator-am1']){
+    const storageKey='cecmb:'+key+':'+userId;
+    try{
+      const data=JSON.parse(localStorage.getItem(storageKey))||{};
+      const bookmarks=Object.fromEntries(Object.entries(data).filter(([,q])=>q?.star||q?.pin).map(([id,q])=>[id,{...(q.star?{star:true}:{}),...(q.pin?{pin:true}:{})}]));
+      if(Object.keys(bookmarks).length)localStorage.setItem(storageKey,JSON.stringify(bookmarks));
+      else localStorage.removeItem(storageKey);
+    }catch{}
+  }
+}
+function applyPracticeReset(data,version,redirect=true){
+  const pending=P._dirty,local=P;
+  const wasPracticing=!!(S||AS||$('#main [data-calc="menu"], #main [data-ru-anatomy="theory"], #pharma-answer-form'));
+  S=null;AS=null;clearInterval(timer);timer=null;
+  if(typeof calcSession!=='undefined')calcSession=null;
+  if(typeof anatomyRuSession!=='undefined')anatomyRuSession=null;
+  if(typeof pharmaAttempt!=='undefined')pharmaAttempt=null;
+  clearLocalPractice(U.id);
+  P=Object.assign(EMPTY(),data,{_v:version,_dirty:false});
+  if(pending){
+    const bookmarks={prefs:local.prefs,cmbPlans:local.cmbPlans,star:[...new Set([...(local.star||[]),...(data.star||[])])],pin:[...new Set([...(local.pin||[]),...(data.pin||[])])]};
+    for(const key of ['prefs','star','pin','cmbPlans']){
+      if(bookmarks[key]!==undefined&&JSON.stringify(P[key])!==JSON.stringify(bookmarks[key])){
+        P[key]=bookmarks[key];P._dirty=true;
+      }
+    }
+  }
+  cloudBase=data;
+  revision++;
+  writeLocal();
+  if(P._dirty)schedulePush();else setSync(practiceL('✓ Progres sincronizat','✓ Прогресс синхронизирован'));
+  if(redirect&&wasPracticing&&U.year)home();
+}
 const baseMerge=mergeP;
-mergeP=function(a,b){const r=baseMerge(a,b);for(const k of ['prefs','resume','spaced','_events'])r[k]=Object.hasOwn(a,k)?a[k]:b[k];r.spaced={...(b.spaced||{}),...(a.spaced||{})};return r};
-pushP=function(){if(!cloud||!cloudUser||!U||U.guest||!P._dirty||!saveReady)return Promise.resolve(true);if(pushBusy)return pushBusy;
+mergeP=function(a,b){const r=baseMerge(a,b);for(const k of ['prefs','resume','spaced','_events','_practiceReset'])r[k]=Object.hasOwn(a,k)?a[k]:b[k];r.spaced={...(b.spaced||{}),...(a.spaced||{})};return r};
+pushP=function(){if(!cloud||!cloudUser||!U||U.guest||!P._dirty||!saveReady||practiceResetUser===U.id)return Promise.resolve(true);if(pushBusy)return pushBusy;
   const userId=U.id;
   pushBusy=(async()=>{try{for(let attempt=0;attempt<4&&U?.id===userId&&P._dirty;attempt++){
     const rev=revision,snapshot=JSON.parse(JSON.stringify(P));delete snapshot._dirty;delete snapshot._v;
     const {data,error}=await cloud.rpc('cecmb_sync_progress',{expected_version:P._v||0,payload:snapshot});if(error)throw error;if(U?.id!==userId)return false;
+    if(practiceGeneration(snapshot)!==practiceGeneration(P))break;
     if(data.ok){P._v=data.version;P._dirty=rev!==revision;cloudBase=snapshot;writeLocal()}
-    else{const remote=data.data||{},local=P,base=cloudBase||{};P=mergeP(local,remote);
+    else{const remote=data.data||{},local=P,base=cloudBase||{};
+      if(practiceGeneration(remote)>practiceGeneration(local)){applyPracticeReset(remote,data.version);break}
+      P=mergeP(local,remote);
       // Preserve concurrent answer increments from two devices using the last read baseline.
       for(const [map,fields] of [['q',['s','c','h']],['days',['n','c']]])for(const key of new Set([...Object.keys(local[map]||{}),...Object.keys(remote[map]||{})]))for(const f of fields){P[map][key][f]=Math.max(local[map]?.[key]?.[f]||0,remote[map]?.[key]?.[f]||0,(remote[map]?.[key]?.[f]||0)+(local[map]?.[key]?.[f]||0)-(base[map]?.[key]?.[f]||0))}
       P._v=data.version;P._dirty=true;cloudBase=remote;writeLocal()}
   }setSync(P._dirty?'Salvat local · sincronizare în așteptare':'✓ Progres sincronizat');return !P._dirty}catch{setSync('Salvat local · reîncerc când revii online');clearTimeout(SYNC_T);SYNC_T=setTimeout(pushP,15000);return false}finally{pushBusy=null}})();return pushBusy;
 };
-async function pullCloud(){const {data,error}=await cloud.from('cecmb_progress').select('data,version').eq('user_id',U.id).maybeSingle();if(error)throw error;cloudBase=data?.data||{};if(data){const local=P;P=local._dirty?mergeP(local,data.data):Object.assign(EMPTY(),data.data);P._v=data.version}writeLocal();saveReady=true;if(P._dirty)schedulePush();else setSync('✓ Progres sincronizat')}
+async function pullCloud(){
+  const userId=U.id;
+  const {data,error}=await cloud.from('cecmb_progress').select('data,version').eq('user_id',userId).maybeSingle();
+  if(error)throw error;
+  if(U?.id!==userId)return;
+  cloudBase=data?.data||{};
+  saveReady=true;
+  if(data&&practiceGeneration(data.data)>practiceGeneration(P))return applyPracticeReset(data.data,data.version,false);
+  if(data){const local=P;P=local._dirty?mergeP(local,data.data):Object.assign(EMPTY(),data.data);P._v=data.version}
+  writeLocal();if(P._dirty)schedulePush();else setSync('✓ Progres sincronizat');
+}
+async function checkPracticeReset(){
+  if(!cloud||!cloudUser||!U||U.guest||!saveReady||!navigator.onLine||practiceResetUser===U.id||practiceResetCheck===U.id)return;
+  const userId=U.id;
+  practiceResetCheck=userId;
+  try{
+    const {data,error}=await cloud.from('cecmb_progress').select('reset:data->_practiceReset').eq('user_id',userId).maybeSingle();
+    if(error||U?.id!==userId||(Number(data?.reset)||0)<=practiceGeneration(P))return;
+    const snapshot=await cloud.from('cecmb_progress').select('data,version').eq('user_id',userId).maybeSingle();
+    if(!snapshot.error&&U?.id===userId&&practiceGeneration(snapshot.data?.data)>practiceGeneration(P))applyPracticeReset(snapshot.data.data,snapshot.data.version);
+  }catch{}finally{if(practiceResetCheck===userId)practiceResetCheck=null}
+}
+async function resetPractice(button){
+  if(!U||U.guest||!cloudUser||!saveReady||practiceResetUser===U.id)return;
+  const status=$('#practice-reset-status');
+  if(!confirm(practiceL('Resetezi statistica de exersare pentru acest cont? Rezultatele, greșelile și progresul de recapitulare vor fi șterse.','Сбросить статистику тренировок для этого аккаунта? Результаты, ошибки и прогресс повторения будут удалены.')))return;
+  const userId=U.id,expected=practiceGeneration(P);
+  const pending=pushP();
+  practiceResetUser=userId;
+  button.disabled=true;
+  status.textContent=practiceL('Se resetează statistica…','Статистика сбрасывается…');
+  try{
+    if(!await pending)throw Error('sync');
+    if(U?.id!==userId)return;
+    clearTimeout(SYNC_T);
+    const {data,error}=await cloud.rpc('cecmb_reset_practice',{expected_reset:expected});
+    if(error||practiceGeneration(data?.data)<=expected)throw error||Error('reset');
+    if(U?.id!==userId)return;
+    if(practiceGeneration(data.data)>practiceGeneration(P))applyPracticeReset(data.data,data.version);
+    const message=practiceL('Statistica de exersare a fost resetată.','Статистика тренировок сброшена.');
+    if(status.isConnected)status.textContent=message;else toast(message);
+  }catch{
+    if(U?.id===userId&&status.isConnected)status.textContent=practiceL('Resetarea nu a putut fi confirmată. Verifică internetul și încearcă din nou.','Не удалось подтвердить сброс. Проверьте интернет и повторите попытку.');
+  }finally{
+    if(practiceResetUser===userId)practiceResetUser=null;
+    button.disabled=false;
+    if(U?.id===userId&&P._dirty)schedulePush();
+  }
+}
 function authError(e){const m=String(e?.message||e);if(/invalid login/i.test(m))return 'Emailul sau parola nu sunt corecte.';if(/email not confirmed/i.test(m))return 'Confirmă adresa prin mesajul primit pe email, apoi conectează-te.';if(/rate|too many/i.test(m))return 'Prea multe încercări. Așteaptă puțin și încearcă din nou.';if(/already registered/i.test(m))return 'Verifică emailul sau folosește autentificarea.';return 'Nu am putut finaliza acțiunea. Verifică internetul și încearcă din nou.'}
 const CMB_SOCIAL_PAGES=[
  {name:'Facebook',icon:'f',className:'facebook',handle:'Consiliul Elevilor CMB',url:'https://www.facebook.com/profile.php?id=61584483819501',source:'https://tr.ee/ssByGeKqQn'},
@@ -1590,6 +1682,7 @@ document.body.addEventListener('click',async e=>{const b=e.target.closest('[data
     case 'resume':return resumeSession();case 'spaced-home':return spacedHome();case 'spaced':case 'short':return startSmall(exOf(b.dataset.eid),action);
     case 'previous':if(S&&S.i>0){readT();S.i--;render()}return;
     case 'sound-test':return sound('ok');case 'sync':await pushP();return toast(P._dirty?'Progresul este local; sincronizarea va fi reîncercată.':'Progres sincronizat.');
+    case 'reset-practice':return await resetPractice(b);
     case 'change-year':{const y=+$('#settings-year').value;if(!U.guest){const {error}=await cloud.from('cecmb_profiles').update({study_year:y}).eq('id',U.id);if(error)throw error}if(y!==U.year){U.year=y;S=null;AS=null;P.resume=null;P.daily=null;clearInterval(timer);saveP()}if(U.guest)localStorage.setItem('cecmb:guest',JSON.stringify(U));toast('Anul de studii a fost salvat.');return home()}
     case 'deactivate':{if(!confirm('Dezactivezi contul? Progresul rămâne salvat și îl poți reactiva la conectare.'))return;if(!await pushP())return toast('Așteaptă sincronizarea înainte de dezactivare.');const {error}=await cloud.from('cecmb_profiles').update({active:false}).eq('id',U.id);if(error)throw error;return logoutAccount()}
     case 'reactivate':{const {error}=await cloud.from('cecmb_profiles').update({active:true}).eq('id',U.id);if(error)throw error;return enterAccount(cloudUser)}
@@ -1597,7 +1690,12 @@ document.body.addEventListener('click',async e=>{const b=e.target.closest('[data
     case 'export':{checkpoint();const blob=new Blob([JSON.stringify({platform:'E-Examene CECMB',date:new Date().toISOString(),progress:P},null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='progres-cecmb.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);return}
   }}catch{toast('Acțiunea nu s-a încheiat. Verifică conexiunea și încearcă din nou.')}
 });
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&U){checkpoint();touchProgress();pushP()}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&U){checkpoint();touchProgress();pushP()}else if(!document.hidden)checkPracticeReset()});
+window.addEventListener('online',()=>{checkPracticeReset();pushP()});
+window.addEventListener('storage',event=>{
+  if(!U||U.guest||event.key!=='cmb:p:'+U.id||!event.newValue)return;
+  try{const {_v,_dirty,...data}=JSON.parse(event.newValue);if(practiceGeneration(data)>practiceGeneration(P))applyPracticeReset(data,_v)}catch{}
+});
 window.addEventListener('pagehide',checkpoint);
 document.body.insertAdjacentHTML('afterbegin','<a class="skip-link" href="#main">Sari la conținut</a>');
 $('#main').tabIndex=-1;
@@ -1745,7 +1843,7 @@ const cmbOldPick=pick;pick=function(d){cmbOldPick(d);if(S?.exam)cmbSend(cmbEnsur
 const cmbOldMatchPick=matchPick;matchPick=function(k,v){cmbOldMatchPick(k,v);if(S?.exam)cmbSend(cmbEnsureTrack(S),uidOf(S.e,S.list[S.i]),cmbPayload(S,S.i))};
 const cmbOldNext=next;next=function(){if(S?.exam){readT();cmbSend(cmbEnsureTrack(S),uidOf(S.e,S.list[S.i]),cmbPayload(S,S.i))}return cmbOldNext()};
 const cmbOldFinish=finish;finish=function(){if(!S)return;const state=S,track=cmbEnsureTrack(state);if(state.exam){readT();cmbSend(track,uidOf(state.e,state.list[state.i]),cmbPayload(state,state.i))}cmbOldFinish();cmbFinishTrack(track)};
-async function cmbFinishTrack(track){if(!track)return;$('#main').insertAdjacentHTML('beforeend','<div id="cmb-result-review" class="glass"><p class="muted">Se validează activitatea pe server…</p></div>');try{await track.queue;const id=await track.ready;if(!id)throw Error(track.error||'Sesiunea nu este confirmată online.');const result=await cmbApi('finish',{session_id:id});P.cmbLastReview=id;saveP();await cmbRefresh();const review=await cmbApi('review',{session_id:id}),wrong=review.answers.filter(a=>!a.correct),el=$('#cmb-result-review');if(el)el.innerHTML=`<h2>Analiza răspunsurilor</h2><p>${result.score} din ${result.total} corecte, verificate pe server.</p>${result.eligible===false?'<p class="muted">Sesiunea nu îndeplinește condițiile bonusului de examen; XP-ul întrebărilor eligibile se verifică separat.</p>':''}${wrong.map(a=>{const q=cmbQuestion(a.uid);return `<button class="pill gh" data-cmb="tutor-review" data-uid="${esc(a.uid)}" data-session="${id}">Explică-mi greșeala · ${esc(q?.number||a.uid)}</button>`}).join('')||'<p class="muted">Nu ai răspunsuri greșite înregistrate în această sesiune.</p>'}`}
+async function cmbFinishTrack(track){if(!track)return;const generation=practiceGeneration(P);$('#main').insertAdjacentHTML('beforeend','<div id="cmb-result-review" class="glass"><p class="muted">Se validează activitatea pe server…</p></div>');try{await track.queue;const id=await track.ready;if(!id)throw Error(track.error||'Sesiunea nu este confirmată online.');const result=await cmbApi('finish',{session_id:id});if(U?.id!==track.userId||practiceGeneration(P)!==generation)return;P.cmbLastReview=id;saveP();await cmbRefresh();const review=await cmbApi('review',{session_id:id}),wrong=review.answers.filter(a=>!a.correct),el=$('#cmb-result-review');if(el)el.innerHTML=`<h2>Analiza răspunsurilor</h2><p>${result.score} din ${result.total} corecte, verificate pe server.</p>${result.eligible===false?'<p class="muted">Sesiunea nu îndeplinește condițiile bonusului de examen; XP-ul întrebărilor eligibile se verifică separat.</p>':''}${wrong.map(a=>{const q=cmbQuestion(a.uid);return `<button class="pill gh" data-cmb="tutor-review" data-uid="${esc(a.uid)}" data-session="${id}">Explică-mi greșeala · ${esc(q?.number||a.uid)}</button>`}).join('')||'<p class="muted">Nu ai răspunsuri greșite înregistrate în această sesiune.</p>'}`}
  catch(err){if($('#cmb-result-review'))$('#cmb-result-review').textContent=err.message}}
 const cmbOldAnatRender=renderAnatomyPractice;renderAnatomyPractice=function(){cmbOldAnatRender();if(AS){cmbEnsureTrack(AS,true);const img=AS.list[AS.i];document.querySelectorAll('[data-anat-input]').forEach(input=>{const item=img.items.find(x=>String(x.n)===input.dataset.anatInput);if(item)input.closest('.anat-field').insertAdjacentHTML('beforeend',`<button class="cmb-inline-ai" data-cmb="tutor-review" data-uid="${esc(anatKey(img,item))}">✦ Explică-mi cu AI</button>`)})}};
 const cmbOldAnatExamRender=renderAnatomyExam;renderAnatomyExam=function(){cmbOldAnatExamRender();if(AS)cmbEnsureTrack(AS,true)};
@@ -1817,6 +1915,22 @@ const studyLocalizedSettings=settings;
 settings=function(){studyLocalizedSettings();if(studyRussian()&&!U.guest)$('#main').insertAdjacentHTML('beforeend','<h2>Мой аккаунт</h2><div class="glass"><button class="pill gh" data-study="deactivate">Деактивировать аккаунт</button><p>Прогресс сохраняется. Аккаунт можно восстановить при следующем входе.</p></div><div class="glass danger-zone"><h2>Удаление аккаунта</h2><p>Аккаунт и прогресс на сервере будут удалены безвозвратно.</p><label for="delete-password">Пароль аккаунта</label><input id="delete-password" type="password" autocomplete="current-password"><label for="delete-confirm">Для подтверждения введите ȘTERGE</label><input id="delete-confirm" autocomplete="off"><button class="pill r" data-study="delete">Удалить аккаунт навсегда</button><p id="delete-error" class="err" role="status"></p></div>')};
 document.body.addEventListener('click',async e=>{const button=e.target.closest('[data-study]');if(!button)return;try{if(button.dataset.study==='deactivate'){if(!confirm('Деактивировать аккаунт? Прогресс будет сохранён.'))return;if(!await pushP())return toast('Дождитесь синхронизации прогресса.');const {error}=await cloud.from('cecmb_profiles').update({active:false}).eq('id',U.id);if(error)throw error;return logoutAccount()}if(button.dataset.study==='delete'){await deleteOwnAccount(button);const err=$('#delete-error');if(err?.textContent)err.textContent='Не удалось удалить аккаунт. Проверьте пароль, подключение и подтверждение ȘTERGE.'}}catch{toast('Не удалось выполнить действие. Проверьте подключение.')}});
 const studyInactive=inactivePage;inactivePage=function(){if(!studyRussian())return studyInactive();view('<div class="glass"><h1>Аккаунт деактивирован</h1><p>Ваш прогресс сохранён.</p><button class="pill" data-new="reactivate">Восстановить аккаунт</button><button class="pill gh" data-study="logout">Выйти</button></div>','Аккаунт деактивирован')};
+const studyAccountSettings=settings;
+settings=function(){
+ if(!U?.year)return;
+ checkpoint();S=null;AS=null;clearInterval(timer);timer=null;
+ studyAccountSettings();
+ if(U.guest)return;
+ const main=$('#main'),danger=main.querySelector('.danger-zone');
+ const section=`<section class="glass" aria-labelledby="practice-settings-title">
+  <h2 id="practice-settings-title">${studyText('Statistica de exersare','Статистика тренировок')}</h2>
+  <p>${studyText('Poți porni de la zero cu rezultatele, greșelile și recapitularea din toate disciplinele.','Можно начать заново во всех дисциплинах, сбросив результаты, ошибки и прогресс повторения.')}</p>
+  <p class="muted">${studyText('Favoritele, lista personală, planurile din calendar și XP-ul validat în Clasamentul CMB se păstrează.','Избранное, личный список, планы в календаре и подтверждённые XP в рейтинге CMB сохраняются.')}</p>
+  <button class="pill gh" data-new="reset-practice">${studyText('Resetează statistica de exersare','Сбросить статистику тренировок')}</button>
+  <p id="practice-reset-status" role="status"></p>
+ </section>`;
+ if(danger)danger.insertAdjacentHTML('beforebegin',section);else main.insertAdjacentHTML('beforeend',section);
+};
 if(U?.year)home();
 </script><script>/* Shared features for every study section; no question banks are added here. */
 const studyPreparationModes=[['daily','⚡','Provocarea zilnică','Ежедневное задание'],['spaced','🌱','Repetare inteligentă','Интервальное повторение'],['short','🪴','Pași mici','Маленькие шаги'],['shuffle','🔀','Amestecat','В случайном порядке'],['ordered','📘','În ordine','По порядку'],['wrong','🎯','Greșite','Работа над ошибками'],['star','⭐','Stelate','Избранные вопросы'],['flash','🃏','Flashcards','Карточки'],['hard','🔥','Mod Dificil','Сложный режим'],['pin','📌','Lista mea','Мой список'],['search','🔎','Caută','Поиск'],['exam','📝','Examen','Экзамен'],['tutor','✦','Tutor AI Medical CMB','Медицинский ИИ-тьютор CMB']];
