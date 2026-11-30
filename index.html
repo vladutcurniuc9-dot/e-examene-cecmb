@@ -1528,11 +1528,12 @@ function clearLocalPractice(userId){
 }
 function applyPracticeReset(data,version,redirect=true){
   const pending=P._dirty,local=P;
-  const wasPracticing=!!(S||AS||$('#main [data-calc="menu"], #main [data-ru-anatomy="theory"], #pharma-answer-form'));
+  const wasPracticing=!!(S||AS||$('#main [data-calc="menu"], #main [data-ru-anatomy="theory"], #pharma-answer-form, #main [data-orl="reveal"], #main [data-orl="pick"], #main [data-orl="self"]'));
   S=null;AS=null;clearInterval(timer);timer=null;
   if(typeof calcSession!=='undefined')calcSession=null;
   if(typeof anatomyRuSession!=='undefined')anatomyRuSession=null;
   if(typeof pharmaAttempt!=='undefined')pharmaAttempt=null;
+  if(typeof orlSession!=='undefined')orlSession=null;
   clearLocalPractice(U.id);
   P=Object.assign(EMPTY(),data,{_v:version,_dirty:false});
   if(pending){
@@ -1550,7 +1551,15 @@ function applyPracticeReset(data,version,redirect=true){
   if(redirect&&wasPracticing&&U.year)home();
 }
 const baseMerge=mergeP;
-mergeP=function(a,b){const r=baseMerge(a,b);for(const k of ['prefs','resume','spaced','_events','_practiceReset'])r[k]=Object.hasOwn(a,k)?a[k]:b[k];r.spaced={...(b.spaced||{}),...(a.spaced||{})};return r};
+mergeP=function(a,b){
+  const r=baseMerge(a,b);
+  for(const k of ['prefs','resume','spaced','_events','_practiceReset'])r[k]=Object.hasOwn(a,k)?a[k]:b[k];
+  r.spaced={...(b.spaced||{}),...(a.spaced||{})};
+  for(const [key,remote] of Object.entries(b.spaced||{})){
+    if(key.startsWith('orl:')&&remote?.at>(r.spaced[key]?.at||0))r.spaced[key]=remote;
+  }
+  return r;
+};
 pushP=function(){if(!cloud||!cloudUser||!U||U.guest||!P._dirty||!saveReady||practiceResetUser===U.id)return Promise.resolve(true);if(pushBusy)return pushBusy;
   const userId=U.id;
   pushBusy=(async()=>{try{for(let attempt=0;attempt<4&&U?.id===userId&&P._dirty;attempt++){
@@ -1651,7 +1660,7 @@ function followCommunitySection(){
  return `<section class="follow-community" aria-labelledby="follow-community-title"><div class="follow-heading"><span class="eyebrow">${ru?'НАША ОБЩАЯ ИСТОРИЯ':'COMUNITATEA NOASTRĂ'}</span><h2 id="follow-community-title">${ru?'Подпишись на Совет учащихся':'Urmărește Consiliul Elevilor'}</h2><p>${ru?'Новости, события и жизнь нашего колледжа — будь с нами и вне платформы.':'Anunțuri, evenimente și viața colegiului — fii alături de noi și dincolo de platformă.'}</p></div><nav class="follow-links" aria-label="${ru?'Страницы Совета учащихся':'Paginile Consiliului Elevilor'}">${CMB_SOCIAL_PAGES.map(page=>`<a class="follow-link follow-${page.className}" href="${page.url}" data-source="${page.source}" target="_blank" rel="noopener noreferrer" aria-label="${ru?'Подписаться в':'Urmărește pe'} ${page.name} — ${ru?'откроется в новой вкладке':'se deschide într-o filă nouă'}"><span class="follow-icon" aria-hidden="true">${page.icon}</span><strong>${page.name} <span aria-hidden="true">↗</span></strong><small>${page.handle}</small></a>`).join('')}</nav><p class="follow-note">${ru?'Подписка по желанию. Ты можешь сразу войти и начать учиться.':'Urmărirea paginilor este opțională. Te poți conecta și începe învățarea imediat.'}</p></section>`;
 }
 entry=function(err=''){
-  view(`<div class="intro"><img class="intro-logo" src="${LOGO}" alt="Emblema Colegiului de Medicină Bălți"><p class="eyebrow">Consiliul Elevilor · CMB</p><h1 class="intro-title">E-Examene CECMB</h1><p class="intro-slogan">Noi am promis, noi am făcut<br>și împreună vom reuși.</p><p class="intro-sub">Colegiul de Medicină Bălți — cea mai frumoasă comunitate.</p><button class="pill gh" type="button" data-new="demo">Explorează fără cont</button><p class="muted">În previzualizare, progresul rămâne doar în acest browser.</p>${followCommunitySection()}<div class="intro-form"><div class="auth-tabs" role="tablist" aria-label="Acces cont"><button data-new="auth-login" role="tab" aria-selected="${authMode==='login'}">Conectare</button><button data-new="auth-signup" role="tab" aria-selected="${authMode==='signup'}">Cont nou</button></div><h2 class="intro-hi">${authMode==='signup'?'Începe povestea ta de învățare':'Bine ai revenit!'}</h2><form id="account-form">${nameAccountFields()}<button class="pill" type="submit">${authMode==='signup'?'Creează contul':'Conectează-te'} →</button><p class="err" id="authErr" role="status">${esc(err)}</p></form><p class="muted">${authText('Contul se creează direct. Păstrează parola pentru a te putea conecta din nou.','Аккаунт создаётся сразу. Сохраните пароль для следующего входа.')}</p></div></div>`,'Bun venit');
+  view(`<div class="intro"><img class="intro-logo" src="${LOGO}" alt="Emblema Colegiului de Medicină Bălți"><p class="eyebrow">Consiliul Elevilor · CMB</p><h1 class="intro-title">E-Examene CECMB</h1><p class="intro-slogan">Noi am promis, noi am făcut<br>și împreună vom reuși.</p><p class="intro-sub">Colegiul de Medicină Bălți — cea mai frumoasă comunitate.</p><button class="pill gh" type="button" data-new="demo">Explorează fără cont</button><p class="muted">În previzualizare, progresul rămâne doar în acest browser.</p>${typeof orlReleaseNotice==='function'?orlReleaseNotice():''}${followCommunitySection()}<div class="intro-form"><div class="auth-tabs" role="tablist" aria-label="Acces cont"><button data-new="auth-login" role="tab" aria-selected="${authMode==='login'}">Conectare</button><button data-new="auth-signup" role="tab" aria-selected="${authMode==='signup'}">Cont nou</button></div><h2 class="intro-hi">${authMode==='signup'?'Începe povestea ta de învățare':'Bine ai revenit!'}</h2><form id="account-form">${nameAccountFields()}<button class="pill" type="submit">${authMode==='signup'?'Creează contul':'Conectează-te'} →</button><p class="err" id="authErr" role="status">${esc(err)}</p></form><p class="muted">${authText('Contul se creează direct. Păstrează parola pentru a te putea conecta din nou.','Аккаунт создаётся сразу. Сохраните пароль для следующего входа.')}</p></div></div>`,'Bun venit');
   $('#account-form').onsubmit=submitAccount;
 };
 async function submitAccount(event){
@@ -14723,7 +14732,7 @@ document.body.addEventListener('keydown',e=>{
  calcRender(true);
  $('[data-calc-point]')?.focus({preventScroll:true});
 });
-</script><script>const EVALUATION_PLAN={"source":"Evaluari_ordonate_pe_ani_iarna_2026.pdf","session":"Sesiunea de iarnă 2026","semester":1,"items":[{"id":"amg2-nursing","program":"AMG","year":2,"category":"exam","format":"mixed","ro":"Nursing general","ru":"Генеральный нурсинг","banks":["nursing-general-teorie","nursing-general-practica"]},{"id":"amg3-latin","program":"AMG","year":3,"category":"thesis","format":"electronic","ro":"Limba latină","ru":"Латинский язык","banks":["latina-terminologie"]},{"id":"amg3-nursing","program":"AMG","year":3,"category":"exam","format":"electronic","ro":"Nursing individualizat","ru":"Индивидуальный сестринский уход","banks":["nursing-an3"]},{"id":"amg4-gastro","program":"AMG","year":4,"category":"thesis","format":"electronic","ro":"Gastroenterologia și hepatologia cu NS","ru":"Гастроэнтерология и гепатология со специфическим сестринским уходом","banks":["gastro"]},{"id":"amg4-pediatrics","program":"AMG","year":4,"category":"thesis","format":"electronic","ro":"Pediatria generală cu NS II","ru":"Общая педиатрия со специфическим сестринским уходом II","banks":["pediatria"]},{"id":"amg4-orl","program":"AMG","year":4,"category":"thesis","format":"electronic","ro":"ORL","ru":"Оториноларингология","banks":[]},{"id":"amg4-infections","program":"AMG","year":4,"category":"thesis","format":"electronic","ro":"Boli infecțioase cu Nursing specific I","ru":"Инфекционные болезни со специфическим сестринским уходом I","banks":[]},{"id":"amg4-romanian","program":"AMG","year":4,"language":"ru","category":"thesis","format":"electronic","ro":"Limba română cu TM","ru":"Румынский язык с медицинской терминологией","banks":["romana"]},{"id":"amg4-nursing","program":"AMG","year":4,"category":"exam","format":"electronic","ro":"Nursing individualizat","ru":"Индивидуальный сестринский уход","banks":["nursing"]},{"id":"amg4-surgery","program":"AMG","year":4,"category":"exam","format":"mixed","ro":"Semiologia chirurgicală cu nursing specific","ru":"Хирургическая семиология со специфическим сестринским уходом","banks":["semio"]},{"id":"amg4-perinatal","program":"AMG","year":4,"category":"exam","format":"mixed","ro":"Asistența perinatală cu nursing specific","ru":"Перинатальная помощь со специфическим сестринским уходом","banks":["perinatala"]},{"id":"amg5-palliative","program":"AMG","year":5,"category":"thesis","format":"electronic","ro":"Îngrijiri paliative","ru":"Паллиативная помощь","banks":[]},{"id":"amg5-nutrition","program":"AMG","year":5,"category":"thesis","format":"electronic","ro":"Nutriția umană","ru":"Питание человека","banks":[]},{"id":"amg5-ophthalmology","program":"AMG","year":5,"category":"thesis","format":"electronic","ro":"Oftalmologie","ru":"Офтальмология","banks":[]},{"id":"amg5-endocrinology","program":"AMG","year":5,"category":"exam","format":"mixed","ro":"Endocrinologie, reumatologie și alergologie cu NS","ru":"Эндокринология, ревматология и аллергология со специфическим сестринским уходом","banks":["amg5-endocrinology-items"],"document":{"title":"Endocrinologie și alergologie cu Nursing Specific","file":"endocrinologie-alergologie-amg5-s1.pdf","pages":77}},{"id":"amg5-infections","program":"AMG","year":5,"category":"exam","format":"electronic","ro":"Maladii infecțioase la copii","ru":"Инфекционные болезни у детей","banks":["amg5-infections-items"],"document":{"title":"Maladii infecțioase la copii cu Nursing Specific","file":"maladii-infectioase-copii-amg5-s1.pdf","pages":75}},{"id":"am1-computer","program":"AM","year":1,"category":"thesis","format":"electronic","ro":"Utilizarea calculatorului","banks":[]},{"id":"am1-latin","program":"AM","year":1,"category":"thesis","format":"electronic","ro":"Limba latină","banks":["latina-terminologie"]},{"id":"am1-bacteriology","program":"AM","year":1,"category":"exam","format":"electronic","ro":"Bacteriologia, virusologia și parazitologia medicală","banks":["bacteriologie-am1-teorie","bacteriologie-am1-practica"]},{"id":"am1-nursing","program":"AM","year":1,"category":"exam","format":"mixed","ro":"Nursing general și specific","banks":["nursing-general-teorie","nursing-general-practica"]},{"id":"am1-hygiene","program":"AM","year":1,"category":"exam","format":"electronic","ro":"Igiena generală","banks":["igiena-am1"]},{"id":"am2-infections","program":"AM","year":2,"category":"thesis","format":"electronic","ro":"Boli infecțioase cu nursing specific I","banks":[]},{"id":"am2-orl","program":"AM","year":2,"category":"thesis","format":"electronic","ro":"ORL","banks":[]},{"id":"am2-neurology","program":"AM","year":2,"category":"thesis","format":"electronic","ro":"Neurologie, sănătate mintală și narcologie cu NS","banks":[]},{"id":"am2-palliative","program":"AM","year":2,"category":"exam","format":"electronic","ro":"Îngrijiri paliative","banks":[]},{"id":"am2-surgery","program":"AM","year":2,"category":"exam","format":"mixed","ro":"Chirurgie generală cu nursing specific","banks":["chirurgie-generala-am2"]},{"id":"am2-neonatology","program":"AM","year":2,"category":"exam","format":"electronic","ro":"Puericultură și neonatologie cu NS","banks":[]},{"id":"am3-internal","program":"AM","year":3,"category":"exam","format":"mixed","ro":"Medicină internă și geriatrie III","banks":[]},{"id":"am3-infections","program":"AM","year":3,"category":"exam","format":"electronic","ro":"Maladii infecțioase la copii","banks":["amg5-infections-items"]},{"id":"am3-obstetrics","program":"AM","year":3,"category":"exam","format":"electronic","ro":"Sarcina patologică și urgențe obstetrico-ginecologice cu nursing specific","banks":[]},{"id":"amu1-hygiene","program":"AMU","year":1,"category":"exam","format":"electronic","ro":"Igiena","banks":[]}]};/* Publication state stays separate from the curriculum: placeholders contain no questions. */
+</script><script>const EVALUATION_PLAN={"source":"Evaluari_ordonate_pe_ani_iarna_2026.pdf","session":"Sesiunea de iarnă 2026","semester":1,"items":[{"id":"amg2-nursing","program":"AMG","year":2,"category":"exam","format":"mixed","ro":"Nursing general","ru":"Генеральный нурсинг","banks":["nursing-general-teorie","nursing-general-practica"]},{"id":"amg3-latin","program":"AMG","year":3,"category":"thesis","format":"electronic","ro":"Limba latină","ru":"Латинский язык","banks":["latina-terminologie"]},{"id":"amg3-nursing","program":"AMG","year":3,"category":"exam","format":"electronic","ro":"Nursing individualizat","ru":"Индивидуальный сестринский уход","banks":["nursing-an3"]},{"id":"amg4-gastro","program":"AMG","year":4,"category":"thesis","format":"electronic","ro":"Gastroenterologia și hepatologia cu NS","ru":"Гастроэнтерология и гепатология со специфическим сестринским уходом","banks":["gastro"]},{"id":"amg4-pediatrics","program":"AMG","year":4,"category":"thesis","format":"electronic","ro":"Pediatria generală cu NS II","ru":"Общая педиатрия со специфическим сестринским уходом II","banks":["pediatria"]},{"id":"amg4-orl","program":"AMG","year":4,"category":"thesis","format":"electronic","ro":"ORL","ru":"Оториноларингология","banks":[],"document":{"file":"orl-teza-157-raspunsuri.pdf","title":"E-teza ORL · 157 de întrebări cu răspunsuri","pages":10}},{"id":"amg4-infections","program":"AMG","year":4,"category":"thesis","format":"electronic","ro":"Boli infecțioase cu Nursing specific I","ru":"Инфекционные болезни со специфическим сестринским уходом I","banks":[]},{"id":"amg4-romanian","program":"AMG","year":4,"language":"ru","category":"thesis","format":"electronic","ro":"Limba română cu TM","ru":"Румынский язык с медицинской терминологией","banks":["romana"]},{"id":"amg4-nursing","program":"AMG","year":4,"category":"exam","format":"electronic","ro":"Nursing individualizat","ru":"Индивидуальный сестринский уход","banks":["nursing"]},{"id":"amg4-surgery","program":"AMG","year":4,"category":"exam","format":"mixed","ro":"Semiologia chirurgicală cu nursing specific","ru":"Хирургическая семиология со специфическим сестринским уходом","banks":["semio"]},{"id":"amg4-perinatal","program":"AMG","year":4,"category":"exam","format":"mixed","ro":"Asistența perinatală cu nursing specific","ru":"Перинатальная помощь со специфическим сестринским уходом","banks":["perinatala"]},{"id":"amg5-palliative","program":"AMG","year":5,"category":"thesis","format":"electronic","ro":"Îngrijiri paliative","ru":"Паллиативная помощь","banks":[]},{"id":"amg5-nutrition","program":"AMG","year":5,"category":"thesis","format":"electronic","ro":"Nutriția umană","ru":"Питание человека","banks":[]},{"id":"amg5-ophthalmology","program":"AMG","year":5,"category":"thesis","format":"electronic","ro":"Oftalmologie","ru":"Офтальмология","banks":[]},{"id":"amg5-endocrinology","program":"AMG","year":5,"category":"exam","format":"mixed","ro":"Endocrinologie, reumatologie și alergologie cu NS","ru":"Эндокринология, ревматология и аллергология со специфическим сестринским уходом","banks":["amg5-endocrinology-items"],"document":{"title":"Endocrinologie și alergologie cu Nursing Specific","file":"endocrinologie-alergologie-amg5-s1.pdf","pages":77}},{"id":"amg5-infections","program":"AMG","year":5,"category":"exam","format":"electronic","ro":"Maladii infecțioase la copii","ru":"Инфекционные болезни у детей","banks":["amg5-infections-items"],"document":{"title":"Maladii infecțioase la copii cu Nursing Specific","file":"maladii-infectioase-copii-amg5-s1.pdf","pages":75}},{"id":"am1-computer","program":"AM","year":1,"category":"thesis","format":"electronic","ro":"Utilizarea calculatorului","banks":[]},{"id":"am1-latin","program":"AM","year":1,"category":"thesis","format":"electronic","ro":"Limba latină","banks":["latina-terminologie"]},{"id":"am1-bacteriology","program":"AM","year":1,"category":"exam","format":"electronic","ro":"Bacteriologia, virusologia și parazitologia medicală","banks":["bacteriologie-am1-teorie","bacteriologie-am1-practica"]},{"id":"am1-nursing","program":"AM","year":1,"category":"exam","format":"mixed","ro":"Nursing general și specific","banks":["nursing-general-teorie","nursing-general-practica"]},{"id":"am1-hygiene","program":"AM","year":1,"category":"exam","format":"electronic","ro":"Igiena generală","banks":["igiena-am1"]},{"id":"am2-infections","program":"AM","year":2,"category":"thesis","format":"electronic","ro":"Boli infecțioase cu nursing specific I","banks":[]},{"id":"am2-orl","program":"AM","year":2,"category":"thesis","format":"electronic","ro":"ORL","banks":[],"document":{"file":"orl-teza-157-raspunsuri.pdf","title":"E-teza ORL · 157 de întrebări cu răspunsuri","pages":10}},{"id":"am2-neurology","program":"AM","year":2,"category":"thesis","format":"electronic","ro":"Neurologie, sănătate mintală și narcologie cu NS","banks":[]},{"id":"am2-palliative","program":"AM","year":2,"category":"exam","format":"electronic","ro":"Îngrijiri paliative","banks":[]},{"id":"am2-surgery","program":"AM","year":2,"category":"exam","format":"mixed","ro":"Chirurgie generală cu nursing specific","banks":["chirurgie-generala-am2"]},{"id":"am2-neonatology","program":"AM","year":2,"category":"exam","format":"electronic","ro":"Puericultură și neonatologie cu NS","banks":[]},{"id":"am3-internal","program":"AM","year":3,"category":"exam","format":"mixed","ro":"Medicină internă și geriatrie III","banks":[]},{"id":"am3-infections","program":"AM","year":3,"category":"exam","format":"electronic","ro":"Maladii infecțioase la copii","banks":["amg5-infections-items"]},{"id":"am3-obstetrics","program":"AM","year":3,"category":"exam","format":"electronic","ro":"Sarcina patologică și urgențe obstetrico-ginecologice cu nursing specific","banks":[]},{"id":"amu1-hygiene","program":"AMU","year":1,"category":"exam","format":"electronic","ro":"Igiena","banks":[]}]};/* Publication state stays separate from the curriculum: placeholders contain no questions. */
 function evaluationRows(program,year,semester=1){
  const planned=semester===1?EVALUATION_PLAN.items.filter(x=>x.program===program&&x.year===year):[];
  const linked=new Set(planned.flatMap(x=>x.banks));
@@ -14761,7 +14770,7 @@ function evaluationRussianTheory(row){
  const theory=anatomyRuTheory[row.year];
  return theory?.evaluationId===row.id?theory:null;
 }
-function evaluationStatus(row){if(row.id==='am1-computer'&&typeof calcMenu==='function')return CALCULATOR_AM_QUESTIONS.length+' exerciții interactive';if(row.format==='written')return PHARMACOLOGY_TICKETS.length+' de bilete rezolvate';const theory=evaluationRussianTheory(row);if(theory)return theory.questions.length+' вопросов · автоматическая проверка';if(evaluationRussianAnatomy(row))return 'Материалы доступны';return evaluationBanks(row).length||evaluationDocument(row)?studyText('Materiale pentru calculator disponibile','Материалы для компьютерной части доступны'):studyText('În lucru','В разработке')}
+function evaluationStatus(row){if(row.id==='am1-computer'&&typeof calcMenu==='function')return CALCULATOR_AM_QUESTIONS.length+' exerciții interactive';if(typeof orlEvaluation==='function'&&orlEvaluation(row))return ORL_ITEMS.length+' întrebări interactive';if(row.format==='written')return PHARMACOLOGY_TICKETS.length+' de bilete rezolvate';const theory=evaluationRussianTheory(row);if(theory)return theory.questions.length+' вопросов · автоматическая проверка';if(evaluationRussianAnatomy(row))return 'Материалы доступны';return evaluationBanks(row).length||evaluationDocument(row)?studyText('Materiale pentru calculator disponibile','Материалы для компьютерной части доступны'):studyText('În lucru','В разработке')}
 function evaluationTiles(rows,semester=1){return rows.map(row=>{
  const part=evaluationRussianAnatomy(row);
  const detail=row.format==='written'?'Probă orală':part==='theory'?'297 вопросов · автоматическая проверка':part==='plates'?'35 рисунков из документа':evaluationFormat(row);
@@ -14795,6 +14804,10 @@ function evaluationOpen(id,year,semester=1){
  if(russianAnatomy==='theory')return anatomyRuMenu();
  if(russianAnatomy==='plates')return anatomyRuPlates();
  const banks=evaluationBanks(row),back=`<button class="pill gh" data-evaluation="semester" data-evaluation-year="${year}" data-evaluation-semester="${semester}">${studyText('← Înapoi la evaluări','← К списку работ')}</button>`;
+ if(typeof orlEvaluation==='function'&&orlEvaluation(row)){
+  if(orlAccess())return orlMenu();
+  return view(`<h1>Teza la ORL</h1><p class="hero-note">${esc(row.program)} · Anul ${row.year} · Semestrul I</p><p>Alege anul ${row.year} în profil ca să exersezi.</p><button class="pill" data-study="choose">Alege anul de studii</button>${evaluationDocumentLinks(row.document)}${back}`,'ORL');
+ }
  if(evaluationRussianTheory(row)){
   if(U.year===row.year)return anatomyRuMenu();
   return view(`<h1>${esc(evaluationTitle(row))}</h1>${evaluationScope(row)}<div class="glass"><p>Чтобы начать подготовку, выберите ${row.year} курс в настройках.</p><button class="pill" data-study="choose">Выбрать курс</button></div>${back}`,evaluationTitle(row));
@@ -14853,5 +14866,1269 @@ if(U?.year)home();
  }catch{finish()}
 }
 startCmbIntro();window.addEventListener('pageshow',e=>{if(e.persisted)startCmbIntro()});
+</script><script>const ORL_ITEMS=[
+  {
+    "n": 1,
+    "chapter": "Anatomia și fiziologia organelor ORL",
+    "page": 1,
+    "question": "Care sunt componentele urechii externe?",
+    "answer": "Pavilionul urechii și conductul auditiv extern."
+  },
+  {
+    "n": 2,
+    "chapter": "Anatomia și fiziologia organelor ORL",
+    "page": 1,
+    "question": "Care sunt componentele urechii medii?",
+    "answer": "Cavitatea timpanică cu oscioarele auditive, trompa auditivă și cavitățile mastoidiene."
+  },
+  {
+    "n": 3,
+    "chapter": "Anatomia și fiziologia organelor ORL",
+    "page": 1,
+    "question": "Care sunt cele trei oscioare auditive?",
+    "answer": "Ciocanul, nicovala și scărița."
+  },
+  {
+    "n": 4,
+    "chapter": "Anatomia și fiziologia organelor ORL",
+    "page": 1,
+    "question": "Între ce structuri realizează legătura trompa lui Eustachio?",
+    "answer": "Între cavitatea timpanică și nazofaringe."
+  },
+  {
+    "n": 5,
+    "chapter": "Anatomia și fiziologia organelor ORL",
+    "page": 1,
+    "question": "Care sunt componentele urechii interne?",
+    "answer": "Cohleea, vestibulul și canalele semicirculare, cu labirintul membranos în interior."
+  },
+  {
+    "n": 6,
+    "chapter": "Anatomia și fiziologia organelor ORL",
+    "page": 1,
+    "question": "Care este organul principal al auzului din urechea internă?",
+    "answer": "Organul Corti din cohlee."
+  },
+  {
+    "n": 7,
+    "chapter": "Anatomia și fiziologia organelor ORL",
+    "page": 1,
+    "question": "Ce rol are aparatul vestibular?",
+    "answer": "Menține echilibrul și stabilizează privirea în timpul mișcării."
+  },
+  {
+    "n": 8,
+    "chapter": "Anatomia și fiziologia organelor ORL",
+    "page": 1,
+    "question": "Ce segmente ale urechii separă membrana timpanică?",
+    "answer": "Urechea externă de urechea medie."
+  },
+  {
+    "n": 9,
+    "chapter": "Anatomia și fiziologia organelor ORL",
+    "page": 1,
+    "question": "Ce rol are cerumenul?",
+    "answer": "Protejează și lubrifiază conductul auditiv extern și reține impuritățile."
+  },
+  {
+    "n": 10,
+    "chapter": "Anatomia și fiziologia organelor ORL",
+    "page": 1,
+    "question": "Din ce structuri este alcătuit septul nazal?",
+    "answer": "Cartilajul septal, lama perpendiculară a etmoidului și vomerul."
+  },
+  {
+    "n": 11,
+    "chapter": "Anatomia și fiziologia organelor ORL",
+    "page": 1,
+    "question": "Unde este situat sinusul maxilar?",
+    "answer": "În corpul maxilei, sub orbită și lateral de cavitatea nazală."
+  },
+  {
+    "n": 12,
+    "chapter": "Anatomia și fiziologia organelor ORL",
+    "page": 1,
+    "question": "Din ce structură limfatică fac parte amigdalele palatine?",
+    "answer": "Din inelul limfatic faringian Waldeyer."
+  },
+  {
+    "n": 13,
+    "chapter": "Anatomia și fiziologia organelor ORL",
+    "page": 1,
+    "question": "Ce rol are epiglota în timpul deglutiției?",
+    "answer": "Acoperă intrarea în laringe și protejează căile respiratorii."
+  },
+  {
+    "n": 14,
+    "chapter": "Anatomia și fiziologia organelor ORL",
+    "page": 1,
+    "question": "La ce funcții participă faringele?",
+    "answer": "Respirație, deglutiție, rezonanța vocii și apărare imună."
+  },
+  {
+    "n": 15,
+    "chapter": "Anatomia și fiziologia organelor ORL",
+    "page": 1,
+    "question": "Cu ce structuri comunică nazofaringele?",
+    "answer": "Cu fosele nazale prin coane, cu urechile medii prin trompele auditive și cu orofaringele."
+  },
+  {
+    "n": 16,
+    "chapter": "Anatomia și fiziologia organelor ORL",
+    "page": 1,
+    "question": "Unde este situat orofaringele?",
+    "answer": "În spatele cavității bucale, între vălul palatin și epiglotă."
+  },
+  {
+    "n": 17,
+    "chapter": "Anatomia și fiziologia organelor ORL",
+    "page": 1,
+    "question": "Cu ce structuri anatomice se află în relație hipofaringele?",
+    "answer": "Superior cu orofaringele, anterior cu laringele și inferior cu esofagul."
+  },
+  {
+    "n": 18,
+    "chapter": "Metode de explorare și evaluare ORL",
+    "page": 2,
+    "question": "Ce metode de explorare ORL cunoașteți?",
+    "answer": "Otoscopie, rinoscopie, faringoscopie, laringoscopie, probe cu diapazonul, audiometrie, timpanometrie și teste vestibulare."
+  },
+  {
+    "n": 19,
+    "chapter": "Metode de explorare și evaluare ORL",
+    "page": 2,
+    "question": "Cum se numește metoda de examinare a conductului auditiv extern și a timpanului?",
+    "answer": "Otoscopie."
+  },
+  {
+    "n": 20,
+    "chapter": "Metode de explorare și evaluare ORL",
+    "page": 2,
+    "question": "Ce structuri sunt examinate prin rinoscopie?",
+    "answer": "Fosele nazale, septul, cornetele și meaturile nazale. Posterior se văd coanele și nazofaringele."
+  },
+  {
+    "n": 21,
+    "chapter": "Metode de explorare și evaluare ORL",
+    "page": 2,
+    "question": "Ce structură este examinată prin faringoscopie?",
+    "answer": "Faringele, în special orofaringele și amigdalele palatine."
+  },
+  {
+    "n": 22,
+    "chapter": "Metode de explorare și evaluare ORL",
+    "page": 2,
+    "question": "Ce structură este examinată prin laringoscopie?",
+    "answer": "Laringele, inclusiv pliurile vocale."
+  },
+  {
+    "n": 23,
+    "chapter": "Metode de explorare și evaluare ORL",
+    "page": 2,
+    "question": "Ce tipuri de conducere a sunetului compară testul Rinne?",
+    "answer": "Conducerea aeriană și cea osoasă la aceeași ureche."
+  },
+  {
+    "n": 24,
+    "chapter": "Metode de explorare și evaluare ORL",
+    "page": 2,
+    "question": "Ce instrument se utilizează pentru efectuarea testului Weber?",
+    "answer": "Diapazonul, de obicei de 512 Hz."
+  },
+  {
+    "n": 25,
+    "chapter": "Metode de explorare și evaluare ORL",
+    "page": 2,
+    "question": "Ce evaluează audiometria și care este obiectivul acesteia?",
+    "answer": "Măsoară pragurile auditive pentru a stabili tipul și gradul hipoacuziei."
+  },
+  {
+    "n": 26,
+    "chapter": "Metode de explorare și evaluare ORL",
+    "page": 2,
+    "question": "Ce funcție evaluează timpanometria?",
+    "answer": "Mobilitatea sistemului timpan–oscioare și presiunea din urechea medie."
+  },
+  {
+    "n": 27,
+    "chapter": "Metode de explorare și evaluare ORL",
+    "page": 2,
+    "question": "Ce informații trebuie colectate în anamneza pacientului cu afecțiuni ORL?",
+    "answer": "Simptomele, debutul, evoluția, partea afectată, antecedentele ORL, alergiile, tratamentele și expunerile relevante."
+  },
+  {
+    "n": 28,
+    "chapter": "Metode de explorare și evaluare ORL",
+    "page": 2,
+    "question": "Ce caracteristici ale durerii auriculare trebuie evaluate?",
+    "answer": "Localizarea, debutul, durata, intensitatea, caracterul, iradierea și factorii agravanți sau calmanți."
+  },
+  {
+    "n": 29,
+    "chapter": "Metode de explorare și evaluare ORL",
+    "page": 2,
+    "question": "Ce importanță au culoarea și integritatea timpanului la otoscopie?",
+    "answer": "Timpanul normal este gri-perlat și integru. Hiperemia poate sugera inflamație, iar discontinuitatea indică perforație."
+  },
+  {
+    "n": 30,
+    "chapter": "Metode de explorare și evaluare ORL",
+    "page": 2,
+    "question": "Ce semne se urmăresc la examinarea faringelui?",
+    "answer": "Hiperemie, edem, exsudat, ulcerații, asimetrie și devierea luetei."
+  },
+  {
+    "n": 31,
+    "chapter": "Metode de explorare și evaluare ORL",
+    "page": 2,
+    "question": "Ce caracteristici se apreciază la examinarea amigdalelor?",
+    "answer": "Mărimea, simetria, culoarea, edemul, aspectul criptelor și depozitele."
+  },
+  {
+    "n": 32,
+    "chapter": "Metode de explorare și evaluare ORL",
+    "page": 2,
+    "question": "Cum se interpretează lateralizarea sunetului în testul Weber, în ceea ce privește tipul hipoacuziei?",
+    "answer": "În hipoacuzia de transmisie, spre urechea mai afectată. În cea neurosenzorială, spre urechea cu auz mai bun."
+  },
+  {
+    "n": 33,
+    "chapter": "Metode de explorare și evaluare ORL",
+    "page": 2,
+    "question": "Care este raportul dintre conducerea aeriană și cea osoasă în testul Rinne normal?",
+    "answer": "Conducerea aeriană depășește conducerea osoasă (Rinne pozitiv), cu durată aproximativ dublă."
+  },
+  {
+    "n": 34,
+    "chapter": "Metode de explorare și evaluare ORL",
+    "page": 3,
+    "question": "Ce poate indica temperatura corporală crescută la pacientul cu manifestări ORL?",
+    "answer": "O posibilă infecție sau inflamație acută."
+  },
+  {
+    "n": 35,
+    "chapter": "Afecțiunile urechii",
+    "page": 3,
+    "question": "Ce reprezintă otita externă?",
+    "answer": "Inflamația pielii conductului auditiv extern."
+  },
+  {
+    "n": 36,
+    "chapter": "Afecțiunile urechii",
+    "page": 3,
+    "question": "Care sunt manifestările clinice ale otitei externe?",
+    "answer": "Otalgie la apăsarea tragusului sau tragerea pavilionului, prurit, edem al conductului și uneori otoree."
+  },
+  {
+    "n": 37,
+    "chapter": "Afecțiunile urechii",
+    "page": 3,
+    "question": "Ce reprezintă otita medie acută?",
+    "answer": "Inflamația acută a urechii medii, cu lichid în cavitatea timpanică."
+  },
+  {
+    "n": 38,
+    "chapter": "Afecțiunile urechii",
+    "page": 3,
+    "question": "Care sunt manifestările clinice ale otitei medii acute?",
+    "answer": "Otalgie, hipoacuzie, uneori febră și timpan bombat. Dacă timpanul se perforează, apare otoree."
+  },
+  {
+    "n": 39,
+    "chapter": "Afecțiunile urechii",
+    "page": 3,
+    "question": "Ce particularități anatomice favorizează apariția otitei medii la copil?",
+    "answer": "Trompa lui Eustachio este mai scurtă și mai orizontală."
+  },
+  {
+    "n": 40,
+    "chapter": "Afecțiunile urechii",
+    "page": 3,
+    "question": "Ca urmare a cărei afecțiuni poate apărea mastoidita?",
+    "answer": "Otita medie acută."
+  },
+  {
+    "n": 41,
+    "chapter": "Afecțiunile urechii",
+    "page": 3,
+    "question": "Care sunt manifestările sugestive pentru mastoidită?",
+    "answer": "Febră, durere, roșeață și tumefacție retroauriculară, cu pavilionul împins în afară."
+  },
+  {
+    "n": 42,
+    "chapter": "Afecțiunile urechii",
+    "page": 3,
+    "question": "Ce reprezintă hipoacuzia?",
+    "answer": "Diminuarea auzului la una sau ambele urechi."
+  },
+  {
+    "n": 43,
+    "chapter": "Afecțiunile urechii",
+    "page": 3,
+    "question": "Ce reprezintă tinitusul?",
+    "answer": "Perceperea unui sunet fără o sursă sonoră externă."
+  },
+  {
+    "n": 44,
+    "chapter": "Afecțiunile urechii",
+    "page": 3,
+    "question": "Ce reprezintă vertijul?",
+    "answer": "Senzația falsă de mișcare a corpului sau a mediului înconjurător."
+  },
+  {
+    "n": 45,
+    "chapter": "Afecțiunile urechii",
+    "page": 3,
+    "question": "Care sunt manifestările clinice caracteristice bolii Ménière?",
+    "answer": "Crize de vertij, hipoacuzie neurosenzorială fluctuantă, tinitus și senzație de ureche plină."
+  },
+  {
+    "n": 46,
+    "chapter": "Afecțiunile urechii",
+    "page": 3,
+    "question": "Care sunt manifestările posibile ale afectării urechii interne?",
+    "answer": "Hipoacuzie neurosenzorială, tinitus, vertij, nistagmus și dezechilibru."
+  },
+  {
+    "n": 47,
+    "chapter": "Afecțiunile urechii",
+    "page": 3,
+    "question": "Ce manifestări poate determina un corp străin în conductul auditiv extern?",
+    "answer": "Otalgie, ureche înfundată, hipoacuzie, otoree sau sângerare."
+  },
+  {
+    "n": 48,
+    "chapter": "Afecțiunile urechii",
+    "page": 3,
+    "question": "Care este conduita asistentului medical în cazul unui corp străin auricular?",
+    "answer": "Identifică obiectul și solicită extragerea sub control vizual. Evită manevrele oarbe și irigarea. Bateria necesită extragere imediată."
+  },
+  {
+    "n": 49,
+    "chapter": "Afecțiunile urechii",
+    "page": 3,
+    "question": "Care sunt manifestările posibile ale perforației membranei timpanice?",
+    "answer": "Durere bruscă, hipoacuzie, tinitus, otoree sau sângerare."
+  },
+  {
+    "n": 50,
+    "chapter": "Afecțiunile urechii",
+    "page": 3,
+    "question": "Ce reprezintă otoreea?",
+    "answer": "Scurgerea de lichid prin conductul auditiv extern."
+  },
+  {
+    "n": 51,
+    "chapter": "Afecțiunile urechii",
+    "page": 3,
+    "question": "Ce funcție poate fi afectată de traumatismul acustic?",
+    "answer": "Auzul, prin afectarea cohleei."
+  },
+  {
+    "n": 52,
+    "chapter": "Afecțiunile urechii",
+    "page": 4,
+    "question": "Cu ce tip de hipoacuzie se asociază otoscleroza?",
+    "answer": "Hipoacuzie de transmisie, uneori mixtă."
+  },
+  {
+    "n": 53,
+    "chapter": "Afecțiunile urechii",
+    "page": 4,
+    "question": "Ce structuri sunt implicate în apariția hipoacuziei de transmisie?",
+    "answer": "Conductul auditiv extern, timpanul și lanțul osicular."
+  },
+  {
+    "n": 54,
+    "chapter": "Afecțiunile urechii",
+    "page": 4,
+    "question": "Ce structuri sunt implicate în apariția hipoacuziei neurosenzoriale?",
+    "answer": "Cohleea sau nervul cohlear."
+  },
+  {
+    "n": 55,
+    "chapter": "Afecțiunile urechii",
+    "page": 4,
+    "question": "Ce manifestări pot însoți vertijul sever?",
+    "answer": "Greață, vărsături, nistagmus, transpirații și instabilitate la mers."
+  },
+  {
+    "n": 56,
+    "chapter": "Afecțiunile urechii",
+    "page": 4,
+    "question": "Ce măsuri de siguranță sunt necesare la pacientul cu vertij?",
+    "answer": "Așază pacientul în siguranță, asistă-l la mers și previno căderile."
+  },
+  {
+    "n": 57,
+    "chapter": "Afecțiunile urechii",
+    "page": 4,
+    "question": "Care este conduita în cazul durerii auriculare intense asociate cu febră?",
+    "answer": "Evaluează durerea și temperatura, administrează analgezicul prescris și solicită consult în aceeași zi."
+  },
+  {
+    "n": 58,
+    "chapter": "Afecțiunile urechii",
+    "page": 4,
+    "question": "Ce precauții trebuie respectate la efectuarea igienei auriculare externe în cazul otoreei?",
+    "answer": "Poartă mănuși. Șterge doar secreția vizibilă la exterior, fără irigare sau introducerea obiectelor în conduct."
+  },
+  {
+    "n": 59,
+    "chapter": "Afecțiunile urechii",
+    "page": 4,
+    "question": "Cum se realizează comunicarea eficientă cu pacientul cu hipoacuzie?",
+    "answer": "Vorbește clar, față în față, fără să strigi. Redu zgomotul și verifică înțelegerea."
+  },
+  {
+    "n": 60,
+    "chapter": "Afecțiunile urechii",
+    "page": 4,
+    "question": "Care este conduita în cazul secrețiilor auriculare asociate cu febră?",
+    "answer": "Consult medical în aceeași zi. Menține urechea uscată. Tumefacția retroauriculară impune evaluare urgentă."
+  },
+  {
+    "n": 61,
+    "chapter": "Afecțiunile urechii",
+    "page": 4,
+    "question": "Care este conduita în cazul traumatismului auricular cu sângerare?",
+    "answer": "Comprimă blând plaga pavilionului. Dacă sângele vine din conduct, acoperă lejer, fără tamponare. La traumatism cranian important, apelează 112."
+  },
+  {
+    "n": 62,
+    "chapter": "Afecțiunile urechii",
+    "page": 4,
+    "question": "Ce recomandări educaționale se oferă pacientului cu otită?",
+    "answer": "Respectă tratamentul și controlul. Evită bețișoarele și picăturile neprescrise. Revino dacă durerea, febra sau hipoacuzia se agravează."
+  },
+  {
+    "n": 63,
+    "chapter": "Afecțiunile urechii",
+    "page": 4,
+    "question": "Ce afecțiune poate sugera un timpan bombat și hiperemiat?",
+    "answer": "Otită medie acută."
+  },
+  {
+    "n": 64,
+    "chapter": "Afecțiunile urechii",
+    "page": 4,
+    "question": "Ce afecțiune poate sugera durerea provocată la apăsarea tragusului sau la tracțiunea pavilionului?",
+    "answer": "Otită externă acută."
+  },
+  {
+    "n": 65,
+    "chapter": "Afecțiunile urechii",
+    "page": 4,
+    "question": "Care este conduita în cazul hipoacuziei instalate brusc?",
+    "answer": "Evaluare ORL urgentă, în aceeași zi, cu otoscopie și audiometrie."
+  },
+  {
+    "n": 66,
+    "chapter": "Afecțiunile urechii",
+    "page": 4,
+    "question": "Care este conduita în cazul tinitusului unilateral nou apărut?",
+    "answer": "Evaluare ORL și audiometrie. Cu hipoacuzie bruscă, consult în maximum 24 de ore. Cu deficit neurologic acut, apelează 112."
+  },
+  {
+    "n": 67,
+    "chapter": "Afecțiunile urechii",
+    "page": 4,
+    "question": "Care sunt intervențiile asistentului medical în cazul durerii auriculare asociate cu diminuarea auzului?",
+    "answer": "Evaluează durerea, febra și debutul hipoacuziei. Organizează otoscopia și administrează analgezicul prescris. Hipoacuzia bruscă este urgentă."
+  },
+  {
+    "n": 68,
+    "chapter": "Afecțiunile nasului și sinusurilor paranazale",
+    "page": 5,
+    "question": "Ce reprezintă rinita?",
+    "answer": "Inflamația mucoasei nazale."
+  },
+  {
+    "n": 69,
+    "chapter": "Afecțiunile nasului și sinusurilor paranazale",
+    "page": 5,
+    "question": "Care sunt manifestările caracteristice rinitei acute?",
+    "answer": "Obstrucție nazală, rinoree, strănut și iritație nazală."
+  },
+  {
+    "n": 70,
+    "chapter": "Afecțiunile nasului și sinusurilor paranazale",
+    "page": 5,
+    "question": "Prin ce se caracterizează rinita cronică?",
+    "answer": "Obstrucție nazală și rinoree persistente sau recurente, uneori cu hiposmie."
+  },
+  {
+    "n": 71,
+    "chapter": "Afecțiunile nasului și sinusurilor paranazale",
+    "page": 5,
+    "question": "Care sunt manifestările clinice ale rinitei alergice?",
+    "answer": "Strănut în salve, prurit nazal, rinoree apoasă și obstrucție nazală."
+  },
+  {
+    "n": 72,
+    "chapter": "Afecțiunile nasului și sinusurilor paranazale",
+    "page": 5,
+    "question": "Ce recomandări se oferă pacientului cu rinită alergică?",
+    "answer": "Redu expunerea la alergen, folosește soluție salină și urmează tratamentul prescris."
+  },
+  {
+    "n": 73,
+    "chapter": "Afecțiunile nasului și sinusurilor paranazale",
+    "page": 5,
+    "question": "Ce reprezintă anosmia?",
+    "answer": "Pierderea completă a mirosului."
+  },
+  {
+    "n": 74,
+    "chapter": "Afecțiunile nasului și sinusurilor paranazale",
+    "page": 5,
+    "question": "Ce reprezintă rinoreea?",
+    "answer": "Scurgerea secrețiilor nazale prin nări sau spre faringe."
+  },
+  {
+    "n": 75,
+    "chapter": "Afecțiunile nasului și sinusurilor paranazale",
+    "page": 5,
+    "question": "Ce reprezintă sinuzita?",
+    "answer": "Inflamația mucoasei unuia sau mai multor sinusuri paranazale."
+  },
+  {
+    "n": 76,
+    "chapter": "Afecțiunile nasului și sinusurilor paranazale",
+    "page": 5,
+    "question": "Care sunt manifestările clinice ale sinuzitei?",
+    "answer": "Obstrucție nazală, rinoree, durere sau presiune facială, hiposmie și uneori febră."
+  },
+  {
+    "n": 77,
+    "chapter": "Afecțiunile nasului și sinusurilor paranazale",
+    "page": 5,
+    "question": "Ce complicații poate determina sinuzita prin extinderea infecției?",
+    "answer": "Celulită sau abces orbital, meningită, abces cerebral, tromboză de sinus cavernos ori osteomielită."
+  },
+  {
+    "n": 78,
+    "chapter": "Afecțiunile nasului și sinusurilor paranazale",
+    "page": 5,
+    "question": "Unde se localizează predominant durerea în sinuzita frontală?",
+    "answer": "În frunte, deasupra sprâncenei de partea afectată."
+  },
+  {
+    "n": 79,
+    "chapter": "Afecțiunile nasului și sinusurilor paranazale",
+    "page": 5,
+    "question": "Unde se localizează predominant durerea în sinuzita maxilară?",
+    "answer": "În obraz, sub orbită, uneori cu iradiere spre dinții superiori."
+  },
+  {
+    "n": 80,
+    "chapter": "Afecțiunile nasului și sinusurilor paranazale",
+    "page": 5,
+    "question": "Ce manifestări pot determina polipii nazali?",
+    "answer": "Obstrucție nazală, hiposmie sau anosmie, rinoree și respirație orală."
+  },
+  {
+    "n": 81,
+    "chapter": "Afecțiunile nasului și sinusurilor paranazale",
+    "page": 5,
+    "question": "În ce afecțiuni poate apărea obstrucția nazală persistentă?",
+    "answer": "Rinită cronică, deviație de sept, hipertrofia cornetelor sau a adenoidelor, polipoză și rinosinuzită cronică."
+  },
+  {
+    "n": 82,
+    "chapter": "Afecțiunile nasului și sinusurilor paranazale",
+    "page": 5,
+    "question": "Ce tulburări poate determina deviația de sept nazal?",
+    "answer": "Obstrucție nazală, respirație orală, sforăit și uneori epistaxis."
+  },
+  {
+    "n": 83,
+    "chapter": "Afecțiunile nasului și sinusurilor paranazale",
+    "page": 5,
+    "question": "Care sunt manifestările posibile ale fracturii nazale?",
+    "answer": "Durere, edem, echimoze, epistaxis, deformare și obstrucție nazală."
+  },
+  {
+    "n": 84,
+    "chapter": "Afecțiunile nasului și sinusurilor paranazale",
+    "page": 5,
+    "question": "Ce semne ale traumatismului nazal impun evaluarea medicală?",
+    "answer": "Sângerare persistentă, deformare, obstrucție, hematom septal, rinoree clară sau semne neurologice."
+  },
+  {
+    "n": 85,
+    "chapter": "Afecțiunile nasului și sinusurilor paranazale",
+    "page": 5,
+    "question": "Care este conduita în cazul rinoreei clare persistente după un traumatism cranian?",
+    "answer": "Suspectează scurgere de lichid cefalorahidian. Apelează 112. Evită suflatul nasului și tamponamentul nazal."
+  },
+  {
+    "n": 86,
+    "chapter": "Afecțiunile nasului și sinusurilor paranazale",
+    "page": 6,
+    "question": "Ce reprezintă epistaxisul?",
+    "answer": "Hemoragie nazală."
+  },
+  {
+    "n": 87,
+    "chapter": "Afecțiunile nasului și sinusurilor paranazale",
+    "page": 6,
+    "question": "Unde se află zona cea mai frecvent implicată în epistaxisul anterior?",
+    "answer": "În partea antero-inferioară a septului nazal, la plexul Kiesselbach."
+  },
+  {
+    "n": 88,
+    "chapter": "Afecțiunile nasului și sinusurilor paranazale",
+    "page": 6,
+    "question": "Care este poziția recomandată pacientului cu epistaxis?",
+    "answer": "În șezut, cu capul și trunchiul ușor aplecate înainte."
+  },
+  {
+    "n": 89,
+    "chapter": "Afecțiunile nasului și sinusurilor paranazale",
+    "page": 6,
+    "question": "Care sunt măsurile inițiale de prim ajutor în epistaxis?",
+    "answer": "Apleacă pacientul înainte și comprimă continuu partea moale a nasului 10–15 minute. La hemoragie abundentă sau leșin, apelează 112."
+  },
+  {
+    "n": 90,
+    "chapter": "Afecțiunile nasului și sinusurilor paranazale",
+    "page": 6,
+    "question": "Ce indicații se oferă pacientului în timpul unui episod de epistaxis?",
+    "answer": "Să respire pe gură, să scuipe sângele și să mențină compresia fără întrerupere."
+  },
+  {
+    "n": 91,
+    "chapter": "Afecțiunile nasului și sinusurilor paranazale",
+    "page": 6,
+    "question": "Ce manevre trebuie evitate după un episod de epistaxis?",
+    "answer": "Suflatul sau scobitul nasului, desprinderea crustelor și efortul intens în primele 24 de ore."
+  },
+  {
+    "n": 92,
+    "chapter": "Afecțiunile nasului și sinusurilor paranazale",
+    "page": 6,
+    "question": "Care este rolul igienei nazale adecvate?",
+    "answer": "Îndepărtează secrețiile și crustele, hidratează mucoasa și ușurează respirația nazală."
+  },
+  {
+    "n": 93,
+    "chapter": "Afecțiunile nasului și sinusurilor paranazale",
+    "page": 6,
+    "question": "Care este conduita asistentului medical în cazul unui corp străin nazal?",
+    "answer": "Evaluează respirația și solicită extragere sub control vizual, fără manevre oarbe sau irigare. Bateriile și magneții compresivi necesită extragere imediată."
+  },
+  {
+    "n": 94,
+    "chapter": "Afecțiunile nasului și sinusurilor paranazale",
+    "page": 6,
+    "question": "Ce suspiciune clinică ridică secreția nazală purulentă unilaterală la copil?",
+    "answer": "Corp străin nazal."
+  },
+  {
+    "n": 95,
+    "chapter": "Afecțiunile nasului și sinusurilor paranazale",
+    "page": 6,
+    "question": "În ce situații poate apărea mirosul neplăcut al secrețiilor nazale?",
+    "answer": "Corp străin nazal reținut, sinuzită purulentă sau rinită atrofică fetidă (ozenă)."
+  },
+  {
+    "n": 96,
+    "chapter": "Afecțiunile nasului și sinusurilor paranazale",
+    "page": 6,
+    "question": "Cu ce tulburare poate fi asociată vocea nazonată?",
+    "answer": "Obstrucție nazală în rinofonia închisă sau insuficiență velofaringiană în rinofonia deschisă."
+  },
+  {
+    "n": 97,
+    "chapter": "Afecțiunile nasului și sinusurilor paranazale",
+    "page": 6,
+    "question": "Ce cauze poate avea respirația orală cronică?",
+    "answer": "Vegetații adenoide, rinită cronică, cornete hipertrofiate, deviație de sept sau polipi."
+  },
+  {
+    "n": 98,
+    "chapter": "Afecțiunile faringelui și amigdalelor",
+    "page": 6,
+    "question": "Ce reprezintă faringita?",
+    "answer": "Inflamația mucoasei faringelui."
+  },
+  {
+    "n": 99,
+    "chapter": "Afecțiunile faringelui și amigdalelor",
+    "page": 6,
+    "question": "Care sunt manifestările clinice ale faringitei acute?",
+    "answer": "Durere în gât, odinofagie, hiperemie faringiană și uneori febră."
+  },
+  {
+    "n": 100,
+    "chapter": "Afecțiunile faringelui și amigdalelor",
+    "page": 6,
+    "question": "Ce reprezintă amigdalita și ce structuri afectează?",
+    "answer": "Inflamația amigdalelor, în special a celor palatine."
+  },
+  {
+    "n": 101,
+    "chapter": "Afecțiunile faringelui și amigdalelor",
+    "page": 6,
+    "question": "Care sunt manifestările clinice ale anginei (amigdalitei acute)?",
+    "answer": "Febră, odinofagie, amigdale roșii și mărite, cu sau fără exsudat, și adenopatie cervicală dureroasă."
+  },
+  {
+    "n": 102,
+    "chapter": "Afecțiunile faringelui și amigdalelor",
+    "page": 6,
+    "question": "Prin ce se caracterizează angina catarală?",
+    "answer": "Amigdale roșii și tumefiate, fără depozite purulente."
+  },
+  {
+    "n": 103,
+    "chapter": "Afecțiunile faringelui și amigdalelor",
+    "page": 6,
+    "question": "Prin ce se caracterizează angina foliculară?",
+    "answer": "Foliculi alb-gălbui punctiformi pe amigdale roșii și tumefiate."
+  },
+  {
+    "n": 104,
+    "chapter": "Afecțiunile faringelui și amigdalelor",
+    "page": 7,
+    "question": "Prin ce se caracterizează angina lacunară?",
+    "answer": "Depozite alb-gălbui în lacune, uneori confluente, limitate la amigdale."
+  },
+  {
+    "n": 105,
+    "chapter": "Afecțiunile faringelui și amigdalelor",
+    "page": 7,
+    "question": "Care este o complicație locală a amigdalitei acute?",
+    "answer": "Abcesul periamigdalian."
+  },
+  {
+    "n": 106,
+    "chapter": "Afecțiunile faringelui și amigdalelor",
+    "page": 7,
+    "question": "Ce reprezintă disfagia?",
+    "answer": "Dificultate la înghițire."
+  },
+  {
+    "n": 107,
+    "chapter": "Afecțiunile faringelui și amigdalelor",
+    "page": 7,
+    "question": "Ce structură este afectată în adenoidită?",
+    "answer": "Amigdala faringiană (a lui Luschka)."
+  },
+  {
+    "n": 108,
+    "chapter": "Afecțiunile faringelui și amigdalelor",
+    "page": 7,
+    "question": "Ce manifestări poate determina hipertrofia vegetațiilor adenoide?",
+    "answer": "Obstrucție nazală, respirație orală, sforăit, apnee în somn și uneori otită cu hipoacuzie."
+  },
+  {
+    "n": 109,
+    "chapter": "Afecțiunile faringelui și amigdalelor",
+    "page": 7,
+    "question": "Ce complicație trebuie suspectată în cazul durerii severe la înghițire, asociate cu voce modificată și dificultate la deschiderea gurii?",
+    "answer": "Abces periamigdalian."
+  },
+  {
+    "n": 110,
+    "chapter": "Afecțiunile faringelui și amigdalelor",
+    "page": 7,
+    "question": "În ce infecții ORL poate apărea adenopatia cervicală?",
+    "answer": "Faringită, amigdalită și mononucleoză infecțioasă."
+  },
+  {
+    "n": 111,
+    "chapter": "Afecțiunile faringelui și amigdalelor",
+    "page": 7,
+    "question": "Ce poate determina respirația urât mirositoare la pacientul cu amigdalită?",
+    "answer": "Exsudatul, resturile și bacteriile acumulate în criptele amigdaliene."
+  },
+  {
+    "n": 112,
+    "chapter": "Afecțiunile faringelui și amigdalelor",
+    "page": 7,
+    "question": "Care sunt măsurile generale de îngrijire a pacientului cu amigdalită acută?",
+    "answer": "Hidratare dacă înghițirea este sigură, alimente moi, igienă orală, controlul febrei și durerii și supravegherea respirației."
+  },
+  {
+    "n": 113,
+    "chapter": "Afecțiunile faringelui și amigdalelor",
+    "page": 7,
+    "question": "Ce semne de alarmă trebuie urmărite la pacientul cu amigdalită?",
+    "answer": "Dispnee, stridor, imposibilitatea de a înghiți saliva, trismus, voce înfundată, tumefacție unilaterală și deshidratare."
+  },
+  {
+    "n": 114,
+    "chapter": "Afecțiunile faringelui și amigdalelor",
+    "page": 7,
+    "question": "Ce risc trebuie evaluat la pacientul cu disfagie severă?",
+    "answer": "Riscul de aspirație în căile respiratorii și de sufocare."
+  },
+  {
+    "n": 115,
+    "chapter": "Afecțiunile faringelui și amigdalelor",
+    "page": 7,
+    "question": "Ce măsuri sunt necesare înaintea alimentării pacientului cu dificultăți importante de înghițire?",
+    "answer": "Suspendă aportul oral, așază pacientul conștient în șezut și solicită evaluarea deglutiției înainte de alimentare."
+  },
+  {
+    "n": 116,
+    "chapter": "Afecțiunile faringelui și amigdalelor",
+    "page": 7,
+    "question": "Cum se adaptează alimentația pacientului cu inflamație severă a gâtului?",
+    "answer": "Alimente moi și umede, în porții mici, la temperatură tolerată, dacă înghițirea este sigură."
+  },
+  {
+    "n": 117,
+    "chapter": "Afecțiunile laringelui și laringotraheita",
+    "page": 7,
+    "question": "Ce reprezintă laringita?",
+    "answer": "Inflamația mucoasei laringelui."
+  },
+  {
+    "n": 118,
+    "chapter": "Afecțiunile laringelui și laringotraheita",
+    "page": 7,
+    "question": "Care sunt manifestările clinice ale laringitei acute?",
+    "answer": "Răgușeală, tuse seacă, iritație în gât și uneori pierderea vocii."
+  },
+  {
+    "n": 119,
+    "chapter": "Afecțiunile laringelui și laringotraheita",
+    "page": 7,
+    "question": "Ce factori favorizează apariția laringitei, inclusiv a formei cronice?",
+    "answer": "Infecții virale, fumat, iritanți inhalatori, suprasolicitare vocală și reflux laringofaringian."
+  },
+  {
+    "n": 120,
+    "chapter": "Afecțiunile laringelui și laringotraheita",
+    "page": 7,
+    "question": "Ce tip de tuse poate apărea în laringită?",
+    "answer": "Tuse seacă, iritativă. În crup, tuse lătrătoare."
+  },
+  {
+    "n": 121,
+    "chapter": "Afecțiunile laringelui și laringotraheita",
+    "page": 8,
+    "question": "Ce reprezintă disfonia?",
+    "answer": "Modificarea timbrului, intensității sau înălțimii vocii."
+  },
+  {
+    "n": 122,
+    "chapter": "Afecțiunile laringelui și laringotraheita",
+    "page": 8,
+    "question": "Ce reprezintă laringotraheita?",
+    "answer": "Inflamația concomitentă a laringelui și a traheei."
+  },
+  {
+    "n": 123,
+    "chapter": "Afecțiunile laringelui și laringotraheita",
+    "page": 8,
+    "question": "Ce reprezintă stridorul?",
+    "answer": "Zgomot respirator aspru, de obicei inspirator, produs de îngustarea căii aeriene superioare."
+  },
+  {
+    "n": 124,
+    "chapter": "Afecțiunile laringelui și laringotraheita",
+    "page": 8,
+    "question": "Ce consecință respiratorie poate avea edemul laringian?",
+    "answer": "Obstrucție a căii aeriene superioare, cu dispnee inspiratorie și risc de asfixie."
+  },
+  {
+    "n": 125,
+    "chapter": "Afecțiunile laringelui și laringotraheita",
+    "page": 8,
+    "question": "Care sunt semnele de alarmă în patologia laringiană?",
+    "answer": "Stridor în repaus, tiraj, dispnee, cianoză, epuizare sau imposibilitatea de a înghiți saliva."
+  },
+  {
+    "n": 126,
+    "chapter": "Afecțiunile laringelui și laringotraheita",
+    "page": 8,
+    "question": "Ce afecțiune pot sugera tusea lătrătoare și stridorul la copil?",
+    "answer": "Crup (laringotraheită acută stenozantă)."
+  },
+  {
+    "n": 127,
+    "chapter": "Afecțiunile laringelui și laringotraheita",
+    "page": 8,
+    "question": "Ce funcție trebuie evaluată cu prioritate în laringotraheită?",
+    "answer": "Funcția respiratorie, începând cu permeabilitatea căii aeriene."
+  },
+  {
+    "n": 128,
+    "chapter": "Afecțiunile laringelui și laringotraheita",
+    "page": 8,
+    "question": "Care este conduita în cazul copilului cu stridor în repaus și dificultăți respiratorii?",
+    "answer": "Apelează 112, menține copilul calm în poziția tolerată și monitorizează respirația."
+  },
+  {
+    "n": 129,
+    "chapter": "Afecțiunile laringelui și laringotraheita",
+    "page": 8,
+    "question": "Care sunt intervențiile asistentului medical în cazul suspiciunii de obstrucție a căilor aeriene?",
+    "answer": "Solicită ajutor, evaluează calea aeriană și respirația și pregătește ventilația. La sufocare prin corp străin, aplică algoritmul adecvat vârstei."
+  },
+  {
+    "n": 130,
+    "chapter": "Afecțiunile laringelui și laringotraheita",
+    "page": 8,
+    "question": "Ce măsuri generale de îngrijire sunt recomandate în laringită?",
+    "answer": "Repaus vocal, hidratare dacă deglutiția este sigură, evitarea iritanților și controlul durerii sau febrei."
+  },
+  {
+    "n": 131,
+    "chapter": "Afecțiunile laringelui și laringotraheita",
+    "page": 8,
+    "question": "Ce recomandări educaționale se oferă pacientului cu laringită?",
+    "answer": "Să evite strigătul, șoptitul forțat și fumatul. Să solicite ajutor urgent la dispnee sau stridor."
+  },
+  {
+    "n": 132,
+    "chapter": "Afecțiunile laringelui și laringotraheita",
+    "page": 8,
+    "question": "Care este conduita în cazul răgușelii persistente?",
+    "answer": "Consult ORL cu laringoscopie dacă persistă peste 3 săptămâni. La dispnee sau stridor, evaluare imediată."
+  },
+  {
+    "n": 133,
+    "chapter": "Afecțiunile laringelui și laringotraheita",
+    "page": 8,
+    "question": "Ce semnificație are dispneea în patologia ORL?",
+    "answer": "Poate indica obstrucția căii aeriene superioare."
+  },
+  {
+    "n": 134,
+    "chapter": "Afecțiunile laringelui și laringotraheita",
+    "page": 8,
+    "question": "Ce poate indica asocierea cianozei cu dificultățile respiratorii?",
+    "answer": "Hipoxemie severă și posibilă insuficiență respiratorie."
+  },
+  {
+    "n": 135,
+    "chapter": "Afecțiunile laringelui și laringotraheita",
+    "page": 8,
+    "question": "Care este prioritatea în cazul dispneei acute?",
+    "answer": "Solicitarea ajutorului urgent și asigurarea căii aeriene și a respirației."
+  },
+  {
+    "n": 136,
+    "chapter": "Afecțiunile laringelui și laringotraheita",
+    "page": 8,
+    "question": "Care sunt intervențiile asistentului medical într-o urgență respiratorie ORL?",
+    "answer": "Activează echipa de urgență, evaluează ABC, monitorizează saturația, administrează oxigen la indicație și pregătește ventilația."
+  },
+  {
+    "n": 137,
+    "chapter": "Afecțiunile laringelui și laringotraheita",
+    "page": 8,
+    "question": "Ce măsuri de îngrijire și supraveghere sunt necesare la copilul cu dificultăți respiratorii?",
+    "answer": "Menține copilul calm în poziția tolerată. Monitorizează respirația, tirajul, stridorul, saturația și conștiența. Solicită ajutor urgent la agravare."
+  },
+  {
+    "n": 138,
+    "chapter": "Îngrijiri generale și educația pacientului ORL",
+    "page": 9,
+    "question": "Ce parametri și manifestări trebuie monitorizate la pacientul cu afecțiuni ORL?",
+    "answer": "Funcțiile vitale, saturația, durerea, respirația, deglutiția, hidratarea, auzul, vertijul, secrețiile și sângerarea."
+  },
+  {
+    "n": 139,
+    "chapter": "Îngrijiri generale și educația pacientului ORL",
+    "page": 9,
+    "question": "Cum se evaluează sistematic durerea pacientului?",
+    "answer": "Evaluează localizarea, debutul, durata, caracterul, iradierea, factorii modificatori și intensitatea pe o scală adecvată. Reevaluează după intervenție."
+  },
+  {
+    "n": 140,
+    "chapter": "Îngrijiri generale și educația pacientului ORL",
+    "page": 9,
+    "question": "Ce verificări trebuie efectuate înainte de administrarea tratamentului medicamentos prescris, inclusiv în ceea ce privește alergiile?",
+    "answer": "Verifică identitatea, prescripția, medicamentul, doza, calea, ora și valabilitatea. Confirmă alergiile și reacțiile anterioare cu pacientul și în fișă."
+  },
+  {
+    "n": 141,
+    "chapter": "Îngrijiri generale și educația pacientului ORL",
+    "page": 9,
+    "question": "Care sunt obiectivele principale ale îngrijirii pacientului cu afecțiuni ORL?",
+    "answer": "Menținerea respirației, controlul durerii și febrei, hidratarea, alimentarea sigură și prevenirea complicațiilor."
+  },
+  {
+    "n": 142,
+    "chapter": "Îngrijiri generale și educația pacientului ORL",
+    "page": 9,
+    "question": "Care este conduita în cazul unei infecții ORL complicate?",
+    "answer": "Evaluare medicală urgentă, monitorizarea funcțiilor vitale și transfer la spital după gravitate."
+  },
+  {
+    "n": 143,
+    "chapter": "Îngrijiri generale și educația pacientului ORL",
+    "page": 9,
+    "question": "Care sunt obiectivele educației pacientului cu afecțiuni ORL?",
+    "answer": "Respectarea tratamentului, îngrijirea locală corectă, recunoașterea semnelor de alarmă și prezentarea la control."
+  },
+  {
+    "n": 144,
+    "chapter": "Îngrijiri generale și educația pacientului ORL",
+    "page": 9,
+    "question": "Care este conduita în cazul febrei persistente asociate cu manifestări ORL?",
+    "answer": "Reevaluează funcțiile vitale și hidratarea. Anunță medicul pentru excluderea complicațiilor."
+  },
+  {
+    "n": 145,
+    "chapter": "Îngrijiri generale și educația pacientului ORL",
+    "page": 9,
+    "question": "Ce informații trebuie consemnate în documentația de îngrijire ORL?",
+    "answer": "Simptomele, semnele vitale, durerea, secrețiile, intervențiile, medicația, răspunsul la tratament și educația oferită, cu data și ora."
+  },
+  {
+    "n": 146,
+    "chapter": "Îngrijiri generale și educația pacientului ORL",
+    "page": 9,
+    "question": "Ce importanță are hidratarea adecvată în afecțiunile inflamatorii ORL, în absența contraindicațiilor?",
+    "answer": "Previne deshidratarea, menține mucoasele umede și fluidifică secrețiile."
+  },
+  {
+    "n": 147,
+    "chapter": "Îngrijiri generale și educația pacientului ORL",
+    "page": 9,
+    "question": "Ce importanță are respectarea tratamentului prescris în infecțiile ORL?",
+    "answer": "Favorizează vindecarea și reduce riscul de eșec terapeutic sau complicații."
+  },
+  {
+    "n": 148,
+    "chapter": "Îngrijiri generale și educația pacientului ORL",
+    "page": 9,
+    "question": "Ce recomandări se oferă pacientului ORL la externare?",
+    "answer": "Explică tratamentul, igiena locală, semnele de alarmă și data controlului."
+  },
+  {
+    "n": 149,
+    "chapter": "Îngrijiri generale și educația pacientului ORL",
+    "page": 9,
+    "question": "Ce principiu de siguranță trebuie respectat în privința manevrelor invazive în îngrijirea pacientului ORL?",
+    "answer": "Numai la indicație, de personal competent, cu tehnică aseptică și conform protocolului."
+  },
+  {
+    "n": 150,
+    "chapter": "Situații clinice",
+    "page": 9,
+    "question": "Pacientul prezintă strănut repetat, prurit nazal și secreții nazale apoase după contactul cu un posibil alergen. Ce afecțiune suspectați?",
+    "answer": "Rinită alergică."
+  },
+  {
+    "n": 151,
+    "chapter": "Situații clinice",
+    "page": 9,
+    "question": "Pacientul acuză răgușeală și tuse după o infecție respiratorie. Ce afecțiune suspectați?",
+    "answer": "Laringită acută postvirală."
+  },
+  {
+    "n": 152,
+    "chapter": "Situații clinice",
+    "page": 10,
+    "question": "Pacientul prezintă durere în gât, febră și depozite punctiforme pe amigdale. Ce afecțiune suspectați?",
+    "answer": "Amigdalită acută foliculară."
+  },
+  {
+    "n": 153,
+    "chapter": "Situații clinice",
+    "page": 10,
+    "question": "Pacientul acuză durere auriculară și diminuarea auzului. Ce patologie ORL trebuie luată în considerare?",
+    "answer": "Otită medie acută."
+  },
+  {
+    "n": 154,
+    "chapter": "Situații clinice",
+    "page": 10,
+    "question": "Pacientul prezintă vertij și tulburări de echilibru asociate cu manifestări auriculare. Ce segment al urechii poate fi afectat?",
+    "answer": "Urechea internă, în special labirintul vestibular."
+  },
+  {
+    "n": 155,
+    "chapter": "Situații clinice",
+    "page": 10,
+    "question": "Pacientul prezintă o hemoragie nazală. Care sunt primele măsuri de ajutor?",
+    "answer": "În șezut, cu capul înainte. Comprimă continuu partea moale a nasului 10–15 minute. La hemoragie abundentă sau leșin, apelează 112."
+  },
+  {
+    "n": 156,
+    "chapter": "Situații clinice",
+    "page": 10,
+    "question": "Pacientul acuză durere faringiană și dificultăți la înghițire, iar faringele este hiperemiat. Ce afecțiune suspectați?",
+    "answer": "Faringită acută."
+  },
+  {
+    "n": 157,
+    "chapter": "Situații clinice",
+    "page": 10,
+    "question": "Un copil de 5 ani prezintă răgușeală, tuse lătrătoare și dificultăți de respirație. Ce afecțiune suspectați și care este conduita necesară?",
+    "answer": "Crup (laringotraheită acută stenozantă). Pentru dificultăți respiratorii, apelează 112, calmează copilul și menține-l în poziția tolerată."
+  }
+]
+;const ORL_QUIZ_GROUPS=[
+  [1, 2, 5, 10],
+  [4, 8, 11, 16, 17],
+  [7, 9, 13, 14],
+  [19, 24, 25, 26],
+  [20, 21, 22, 107],
+  [35, 37, 68, 75, 98, 100, 117, 122],
+  [42, 43, 44, 50, 73, 74, 86, 106, 121, 123],
+  [99, 102, 103, 104],
+  [63, 64, 94, 150, 152]
+]
+;const ORL_DOCUMENT={file:'orl-teza-157-raspunsuri.pdf'};
+const ORL_QUIZ_SIZE=20;
+const orlByNumber=new Map(ORL_ITEMS.map(item=>[item.n,item]));
+const orlQuizGroups=new Map(ORL_QUIZ_GROUPS.flatMap(group=>group.map(n=>[n,group])));
+const orlChapters=[...new Set(ORL_ITEMS.map(item=>item.chapter))];
+const orlAccess=()=>U?.language==='ro'&&(U.program==='AM'&&U.year===2||(U.program||'AMG')==='AMG'&&U.year===4);
+const orlEvaluation=row=>!studyRussian()&&(row.id==='am2-orl'||row.id==='amg4-orl');
+const orlBack='<button class="pill gh" data-orl="menu">← Înapoi la ORL</button>';
+let orlSession=null;
+
+function orlReleaseNotice(){
+ const title=studyText('Notificări','Уведомления');
+ return `<section class="glass" aria-labelledby="orl-notice-title">
+  <h2 id="orl-notice-title">${title}</h2>
+  <p><strong>${studyText('Teza ORL a fost publicată','Опубликованы задания по оториноларингологии')}</strong></p>
+  <p>${studyText('AM anul II și AMG anul IV, semestrul I · Limba română','AM — 2 курс, AMG — 4 курс, 1 семестр · на румынском языке')}</p>
+  <div class="row">${orlAccess()?'<button class="pill gh" data-orl="menu">Exersează ORL</button>':''}
+  <a class="pill gh" href="${evaluationDocumentHref(ORL_DOCUMENT)}" target="_blank" rel="noopener noreferrer">${studyText('PDF original cu răspunsuri ↗','Оригинал PDF с ответами ↗')}</a></div>
+ </section>`;
+}
+
+function orlProgress(mode,n){
+ return P.spaced?.[`orl:${mode}:${n}`];
+}
+function orlLatest(n){
+ const review=orlProgress('review',n), quiz=orlProgress('quiz',n);
+ if(!review||!quiz)return review||quiz;
+ return review.at>=quiz.at?review:quiz;
+}
+function orlRecord(mode,n,ok){
+ P.spaced||={};
+ P.spaced[`orl:${mode}:${n}`]={ok,at:Date.now()};
+ saveP();
+}
+function orlStats(){
+ const seen=ORL_ITEMS.filter(item=>orlLatest(item.n));
+ const quiz=ORL_ITEMS.map(item=>orlProgress('quiz',item.n)).filter(Boolean);
+ const correct=quiz.filter(result=>result.ok).length;
+ return {seen:seen.length,repeat:seen.filter(item=>!orlLatest(item.n).ok).length,quiz:quiz.length,correct};
+}
+function orlMenu(message=''){
+ if(!orlAccess())return;
+ orlSession=null;
+ const stats=orlStats();
+ view(`<h1>Teza la ORL</h1><p class="hero-note">${esc(U.program||'AMG')} · Anul ${U.year} · Semestrul I · Teză electronică</p>
+ <section class="glass"><h2>Progresul tău</h2><div class="stat">
+  <div><b>${stats.seen}/${ORL_ITEMS.length}</b><small>Întrebări exersate</small></div>
+  <div><b>${stats.repeat}</b><small>De reluat</small></div>
+  <div><b>${stats.quiz?Math.round(100*stats.correct/stats.quiz)+'%':'—'}</b><small>Acuratețe la grilă</small></div>
+ </div>${stats.quiz?`<p class="muted">Corecte la ultima încercare pentru ${stats.correct} din ${stats.quiz} de întrebări rezolvate la grilă.</p>`:''}</section>
+ ${message?`<p class="path-note" role="status">${esc(message)}</p>`:''}
+ <label for="orl-chapter">Capitol pentru fișe și răspunsuri scrise</label>
+ <select class="full-select" id="orl-chapter"><option value="">Toate capitolele · ${ORL_ITEMS.length} întrebări</option>${orlChapters.map((chapter,i)=>`<option value="${i}">${esc(chapter)}</option>`).join('')}</select>
+ <div class="grid">
+  <button class="tile" data-orl="flash">Fișe de memorare<small>Spune răspunsul, apoi întoarce fișa</small></button>
+  <button class="tile" data-orl="write">Scrie din memorie<small>Compară răspunsul tău cu cel din PDF</small></button>
+  <button class="tile" data-orl="quiz">Quiz grilă<small>${ORL_QUIZ_SIZE} de întrebări alese din ${orlQuizGroups.size}, cu corectare automată</small></button>
+  <button class="tile" data-orl="repeat">Reia greșelile<small>${stats.repeat} întrebări marcate pentru recapitulare</small></button>
+ </div>
+ <section class="glass"><label for="orl-search">Caută după număr sau text</label><input id="orl-search" type="search"><div id="orl-search-results"></div></section>
+ <section class="glass"><h2>Teza originală cu răspunsuri</h2>${evaluationDocumentLinks(ORL_DOCUMENT)}</section>
+ <button class="pill gh" data-evaluation="semester" data-evaluation-year="${U.year}" data-evaluation-semester="1">← Înapoi la teze</button>`,'ORL');
+}
+
+function orlStart(mode,n){
+ if(!orlAccess())return;
+ const chapterIndex=$('#orl-chapter')?.value;
+ let list=ORL_ITEMS.filter(item=>!chapterIndex||item.chapter===orlChapters[Number(chapterIndex)]);
+ if(mode==='quiz')list=shuffle(ORL_ITEMS.filter(item=>orlQuizGroups.has(item.n))).slice(0,ORL_QUIZ_SIZE);
+ if(mode==='repeat')list=ORL_ITEMS.filter(item=>orlLatest(item.n)?.ok===false);
+ if(n)list=[orlByNumber.get(n)].filter(Boolean);
+ if(!list.length)return orlMenu('Nu ai întrebări de reluat încă.');
+ orlSession={owner:U.id,mode,list,index:0,correct:0,revealed:false,answer:'',picked:null};
+ orlPrepare();
+}
+
+function orlPrepare(){
+ const session=orlSession,item=session.list[session.index];
+ if(session.mode==='quiz'){
+  const others=shuffle(orlQuizGroups.get(item.n).filter(number=>number!==item.n)).slice(0,3);
+  session.options=shuffle([item.n,...others]);
+ }
+ orlQuestion();
+}
+function orlQuestion(keepScroll=false){
+ const s=orlSession,item=s.list[s.index],top=window.scrollY;
+ const reading=s.mode!=='quiz';
+ const prompt=s.mode==='write'?`<label for="orl-answer">Răspunsul tău</label><textarea id="orl-answer" rows="4" maxlength="2000" ${s.revealed?'readonly':''}>${esc(s.answer)}</textarea>`:'';
+ const options=reading?'':s.options.map((n,i)=>{
+  const result=s.revealed?(n===item.n?'ok':n===s.picked?'bad':''):'';
+  return `<button class="opt ${result}" data-choice="single" data-orl="pick" data-number="${n}" ${s.revealed?'disabled':''}><b>${'ABCD'[i]}</b><span>${esc(orlByNumber.get(n).answer)}</span><span class="choice-mark" aria-hidden="true"></span></button>`;
+ }).join('');
+ const answer=s.revealed?`<div class="fb ${reading||s.picked===item.n?'ok':'bad'}" role="status"><strong>${reading?'Răspunsul din document':s.picked===item.n?'Corect · răspunsul din document':'De reținut · răspunsul din document'}</strong><p>${esc(item.answer)}</p></div>`:'';
+ const actions=reading?(s.revealed?`<div class="row"><button class="pill gh" data-orl="self" data-known="no">Mai repet</button><button class="pill" data-orl="self" data-known="yes">Am știut</button></div>`:'<button class="pill" data-orl="reveal">Arată răspunsul</button>'):(s.revealed?'<button class="pill" data-orl="next">Continuă</button>':'');
+ view(`<div class="qhead"><span class="badge">Nr. ${item.n} · ${s.index+1}/${s.list.length}</span></div>
+ <div class="bar"><i style="width:${(s.index+Number(s.revealed))/s.list.length*100}%"></i></div>
+ <p class="hero-note">${esc(item.chapter)}</p><h1 class="qtext">${esc(item.question)}</h1>
+ ${prompt}${options}${answer}${actions}${orlBack}`,'ORL · Exersare');
+ if(keepScroll)window.scrollTo(0,top);
+}
+function orlAdvance(){
+ const s=orlSession;
+ s.index++;
+ if(s.index<s.list.length){
+  s.revealed=false;s.answer='';s.picked=null;
+  return orlPrepare();
+ }
+ const score=Math.round(100*s.correct/s.list.length);
+ orlSession=null;
+ view(`<section class="glass"><h1>${s.mode==='quiz'?'Rezultatul la quiz':'Recapitulare încheiată'}</h1>
+ <p>${s.correct}/${s.list.length} ${s.mode==='quiz'?'răspunsuri corecte':'marcate „Am știut”'}</p>
+ ${s.mode==='quiz'?`<p class="hi">${score}%</p>`:''}</section>${orlBack}`,'ORL · Rezultate');
+}
+
+document.body.addEventListener('input',event=>{
+ if(event.target.id!=='orl-search'||!orlAccess())return;
+ const query=event.target.value.trim();
+ const matches=query?ORL_ITEMS.filter(item=>/^\d+$/.test(query)?item.n===Number(query):nrm(item.question).includes(nrm(query))).slice(0,30):[];
+ $('#orl-search-results').innerHTML=query?(matches.map(item=>`<button class="tile" data-orl="item" data-number="${item.n}">Nr. ${item.n}<small>${esc(item.question)}</small></button>`).join('')||'<p>Nu am găsit întrebări.</p>'):'';
+});
+document.body.addEventListener('click',event=>{
+ const button=event.target.closest('[data-orl]');
+ if(!button||!orlAccess())return;
+ const action=button.dataset.orl;
+ if(action==='menu')return orlMenu();
+ if(action==='item')return orlStart('flash',Number(button.dataset.number));
+ if(['quiz','flash','write','repeat'].includes(action))return orlStart(action);
+ const s=orlSession,item=s?.list[s.index];
+ if(!item||s.owner!==U.id)return;
+ if(action==='reveal'&&s.mode!=='quiz'&&!s.revealed){
+  s.answer=$('#orl-answer')?.value||'';s.revealed=true;return orlQuestion(true);
+ }
+ if(action==='pick'&&s.mode==='quiz'&&!s.revealed){
+  s.picked=Number(button.dataset.number);
+  if(!s.options.includes(s.picked))return;
+  const correct=s.picked===item.n;
+  s.correct+=Number(correct);s.revealed=true;
+  orlRecord('quiz',item.n,correct);orlQuestion(true);return feedback(correct);
+ }
+ if(action==='self'&&s.mode!=='quiz'&&s.revealed){
+  const known=button.dataset.known==='yes';
+  s.correct+=Number(known);orlRecord('review',item.n,known);return orlAdvance();
+ }
+ if(action==='next'&&s.mode==='quiz'&&s.revealed)return orlAdvance();
+});
+
+const homeWithOrlNotice=home;
+home=function(){
+ homeWithOrlNotice();
+ if(U?.year)$('#main')?.insertAdjacentHTML('afterbegin',orlReleaseNotice());
+};
+if(U?.year)home();
 </script></body>
 </html>
