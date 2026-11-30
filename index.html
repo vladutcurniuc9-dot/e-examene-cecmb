@@ -1441,7 +1441,31 @@ f.innerHTML='<i class="b1"></i><i class="b2"></i><i class="b3"></i>'+Array.from(
 document.body.prepend(f);
 })();
 </script>
-<script>/* E-Examene CECMB: presentation, learning and account integration. */
+<script>const ACCOUNT_DOMAIN='accounts.e-examene-cmb.pages.dev';
+const ACCOUNT_NAME_PATTERN=/^[\p{L}\p{M}][\p{L}\p{M} .’'-]*$/u;
+
+function accountNameParts(first,last,code=''){
+ const names=[first,last].map(value=>typeof value==='string'?value.normalize('NFC').trim().replace(/\s+/g,' '):'');
+ if(names.some(value=>value.length>60||!ACCOUNT_NAME_PATTERN.test(value)))return null;
+ if(typeof code!=='string'||!(/^(?:[0-9]{4})?$/).test(code))return null;
+ return {first:names[0],last:names[1],code};
+}
+
+function accountNameKey(value){
+ return value.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replaceAll('’',"'");
+}
+
+async function accountHash(value){
+ const bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(value));
+ return Array.from(new Uint8Array(bytes),byte=>byte.toString(16).padStart(2,'0')).join('');
+}
+
+async function accountLoginAddress({first,last,code}){
+ const hash=await accountHash(JSON.stringify([accountNameKey(first),accountNameKey(last),code]));
+ return hash+'@'+ACCOUNT_DOMAIN;
+}
+
+/* E-Examene CECMB: presentation, learning and account integration. */
 'use strict';
 const SB_URL='https://mqjhyvldvumbywpgniez.supabase.co';
 const SB_KEY='sb_publishable_17smV6uR8ZLgK0V1cUMqpQ_UvVS_gr4';
@@ -1589,7 +1613,32 @@ async function resetPractice(button){
     if(U?.id===userId&&P._dirty)schedulePush();
   }
 }
-function authError(e){const m=String(e?.message||e);if(/invalid login/i.test(m))return 'Emailul sau parola nu sunt corecte.';if(/email not confirmed/i.test(m))return 'Confirmă adresa prin mesajul primit pe email, apoi conectează-te.';if(/rate|too many/i.test(m))return 'Prea multe încercări. Așteaptă puțin și încearcă din nou.';if(/already registered/i.test(m))return 'Verifică emailul sau folosește autentificarea.';return 'Nu am putut finaliza acțiunea. Verifică internetul și încearcă din nou.'}
+const authText=(ro,ru)=>typeof studyRussian==='function'&&studyRussian()?ru:ro;
+function authError(e,action='login'){
+  const code=e?.code,message=String(e?.message||'');
+  if(code==='invalid_credentials'||/invalid login/i.test(message))return authText('Verifică numele, prenumele și parola. Dacă ai ales un cod de cont, introdu-l și pe el.','Проверьте имя, фамилию и пароль. Если вы выбрали код аккаунта, введите и его.');
+  if(code==='account_exists')return authText('Există deja un cont cu aceste date. Dacă e al tău, conectează-te. Pentru un cont separat, alege un cod de 4 cifre.','Аккаунт с этими данными уже есть. Войдите в свой аккаунт или выберите 4-значный код для отдельного аккаунта.');
+  if(code==='weak_password')return authText('Alege o parolă mai puternică.','Выберите более надёжный пароль.');
+  if(code==='name')return authText('Verifică prenumele, numele și codul de 4 cifre, dacă îl folosești.','Проверьте имя, фамилию и 4-значный код, если вы его используете.');
+  if(code==='password_length')return authText('Alege o parolă de cel puțin 8 caractere, fără să fie prea lungă.','Выберите пароль длиной не менее 8 символов и без избыточной длины.');
+  if(code==='rate_limit'||e?.status===429||/too many|rate limit/i.test(message))return authText('Prea multe cereri într-un timp scurt. Așteaptă înainte să încerci din nou.','Слишком много запросов. Подождите и повторите попытку.');
+  return action==='signup'?authText('Înregistrarea nu s-a încheiat. Verifică internetul și încearcă din nou.','Не удалось завершить регистрацию. Проверьте подключение и повторите попытку.'):authText('Conectarea nu s-a încheiat. Verifică internetul și încearcă din nou.','Не удалось войти. Проверьте подключение и повторите попытку.');
+}
+function nameAccountFields(){
+ const signup=authMode==='signup';
+ return `<div class="form-grid"><div><label for="first-name">${authText('Prenume','Имя')}</label><input id="first-name" autocomplete="given-name" maxlength="60" required></div><div><label for="last-name">${authText('Nume','Фамилия')}</label><input id="last-name" autocomplete="family-name" maxlength="60" required></div></div>
+ <label for="account-password">${authText('Parolă','Пароль')}</label><input id="account-password" type="password" autocomplete="${signup?'new-password':'current-password'}" minlength="${signup?8:1}" required>
+ <details id="account-code-field"><summary>${authText('Cod de cont pentru nume identice','Код аккаунта для совпадающих имён')}</summary><label for="account-code">${authText(signup?'Alege 4 cifre dacă numele este deja folosit. Păstrează acest cod pentru conectare.':'Introdu codul de 4 cifre dacă ai ales unul la înregistrare.','Введите 4 цифры, если нужен код для различения аккаунтов.')}</label><input id="account-code" type="text" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="off"></details>`;
+}
+async function namedAccountRequest(operation,names,password){
+ const response=await fetch(SB_URL+'/functions/v1/cecmb-name-accounts',{
+   method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},cache:'no-store',
+   signal:AbortSignal.timeout(18000),body:JSON.stringify({operation,...names,password})
+ });
+ const result=await response.json();
+ if(!response.ok)throw Object.assign(Error('Account request'),{code:result.code,status:response.status});
+ return result;
+}
 const CMB_SOCIAL_PAGES=[
  {name:'Facebook',icon:'f',className:'facebook',handle:'Consiliul Elevilor CMB',url:'https://www.facebook.com/profile.php?id=61584483819501',source:'https://tr.ee/ssByGeKqQn'},
  {name:'TikTok',icon:'♪',className:'tiktok',handle:'@consiliul.elevilor.cmb',url:'https://www.tiktok.com/@consiliul.elevilor.cmb',source:'https://tr.ee/qDreYQplw6'},
@@ -1600,17 +1649,35 @@ function followCommunitySection(){
  return `<section class="follow-community" aria-labelledby="follow-community-title"><div class="follow-heading"><span class="eyebrow">${ru?'НАША ОБЩАЯ ИСТОРИЯ':'COMUNITATEA NOASTRĂ'}</span><h2 id="follow-community-title">${ru?'Подпишись на Совет учащихся':'Urmărește Consiliul Elevilor'}</h2><p>${ru?'Новости, события и жизнь нашего колледжа — будь с нами и вне платформы.':'Anunțuri, evenimente și viața colegiului — fii alături de noi și dincolo de platformă.'}</p></div><nav class="follow-links" aria-label="${ru?'Страницы Совета учащихся':'Paginile Consiliului Elevilor'}">${CMB_SOCIAL_PAGES.map(page=>`<a class="follow-link follow-${page.className}" href="${page.url}" data-source="${page.source}" target="_blank" rel="noopener noreferrer" aria-label="${ru?'Подписаться в':'Urmărește pe'} ${page.name} — ${ru?'откроется в новой вкладке':'se deschide într-o filă nouă'}"><span class="follow-icon" aria-hidden="true">${page.icon}</span><strong>${page.name} <span aria-hidden="true">↗</span></strong><small>${page.handle}</small></a>`).join('')}</nav><p class="follow-note">${ru?'Подписка по желанию. Ты можешь сразу войти и начать учиться.':'Urmărirea paginilor este opțională. Te poți conecta și începe învățarea imediat.'}</p></section>`;
 }
 entry=function(err=''){
-  view(`<div class="intro"><img class="intro-logo" src="${LOGO}" alt="Emblema Colegiului de Medicină Bălți"><p class="eyebrow">Consiliul Elevilor · CMB</p><h1 class="intro-title">E-Examene CECMB</h1><p class="intro-slogan">Noi am promis, noi am făcut<br>și împreună vom reuși.</p><p class="intro-sub">Colegiul de Medicină Bălți — cea mai frumoasă comunitate.</p>${followCommunitySection()}<div class="intro-form"><div class="auth-tabs" role="tablist" aria-label="Acces cont"><button data-new="auth-login" role="tab" aria-selected="${authMode==='login'}">Conectare</button><button data-new="auth-signup" role="tab" aria-selected="${authMode==='signup'}">Cont nou</button></div><h2 class="intro-hi">${authMode==='signup'?'Începe povestea ta de învățare':'Bine ai revenit!'}</h2><form id="account-form">${authMode==='signup'?'<div class="form-grid"><div><label for="first-name">Prenume</label><input id="first-name" autocomplete="given-name" maxlength="60" required></div><div><label for="last-name">Nume</label><input id="last-name" autocomplete="family-name" maxlength="60" required></div></div>':''}<label for="account-email">Email / Gmail</label><input id="account-email" type="email" autocomplete="email" required maxlength="254" placeholder="numele.tau@gmail.com"><label for="account-password">Parolă</label><input id="account-password" type="password" autocomplete="${authMode==='signup'?'new-password':'current-password'}" minlength="${authMode==='signup'?8:1}" required ${authMode==='signup'?'placeholder="Cel puțin 8 caractere"':''}><button class="pill" type="submit">${authMode==='signup'?'Creează contul':'Conectează-te'} →</button><p class="err" id="authErr" role="status">${esc(err)}</p></form><button class="textbtn" data-new="forgot">Ai uitat parola?</button><p class="muted">Progresul contului se sincronizează online. Parola este gestionată securizat de Supabase.</p></div><button class="pill gh" data-new="demo">Explorează fără cont</button><p class="muted">În previzualizare, progresul rămâne doar în acest browser.</p></div>`,'Bun venit');
+  view(`<div class="intro"><img class="intro-logo" src="${LOGO}" alt="Emblema Colegiului de Medicină Bălți"><p class="eyebrow">Consiliul Elevilor · CMB</p><h1 class="intro-title">E-Examene CECMB</h1><p class="intro-slogan">Noi am promis, noi am făcut<br>și împreună vom reuși.</p><p class="intro-sub">Colegiul de Medicină Bălți — cea mai frumoasă comunitate.</p><button class="pill gh" type="button" data-new="demo">Explorează fără cont</button><p class="muted">În previzualizare, progresul rămâne doar în acest browser.</p>${followCommunitySection()}<div class="intro-form"><div class="auth-tabs" role="tablist" aria-label="Acces cont"><button data-new="auth-login" role="tab" aria-selected="${authMode==='login'}">Conectare</button><button data-new="auth-signup" role="tab" aria-selected="${authMode==='signup'}">Cont nou</button></div><h2 class="intro-hi">${authMode==='signup'?'Începe povestea ta de învățare':'Bine ai revenit!'}</h2><form id="account-form">${nameAccountFields()}<button class="pill" type="submit">${authMode==='signup'?'Creează contul':'Conectează-te'} →</button><p class="err" id="authErr" role="status">${esc(err)}</p></form><p class="muted">${authText('Contul se creează direct. Păstrează parola pentru a te putea conecta din nou.','Аккаунт создаётся сразу. Сохраните пароль для следующего входа.')}</p></div></div>`,'Bun venit');
   $('#account-form').onsubmit=submitAccount;
 };
-async function submitAccount(ev){ev.preventDefault();if(!cloud)return $('#authErr').textContent='Serviciul de conturi nu s-a încărcat. Verifică internetul și reîncarcă pagina.';const b=ev.target.querySelector('button[type=submit]');b.disabled=true;
-  try{const email=$('#account-email').value.trim(),password=$('#account-password').value;let result;
-    if(authMode==='signup'){const first=$('#first-name').value.trim(),last=$('#last-name').value.trim();if(!first||!last)throw new Error('name');result=await cloud.auth.signUp({email,password,options:{data:{first_name:first,last_name:last,full_name:first+' '+last}}})}
-    else result=await cloud.auth.signInWithPassword({email,password});if(result.error)throw result.error;
-    if(!result.data.session){$('#authErr').textContent='Verifică emailul pentru confirmarea contului, apoi revino la Conectare.';$('#account-password').value='';return}await enterAccount(result.data.user);
-  }catch(e){$('#authErr').textContent=authError(e)}finally{if(b.isConnected)b.disabled=false}
+async function submitAccount(event){
+ event.preventDefault();
+ const form=event.target,status=form.querySelector('#authErr'),button=form.querySelector('button[type=submit]'),mode=authMode;
+ if(button.disabled)return;
+ if(!cloud){status.textContent=authError(null,mode);return}
+ button.disabled=true;status.textContent='';
+ try{
+   const names=accountNameParts(form.querySelector('#first-name').value,form.querySelector('#last-name').value,form.querySelector('#account-code').value.trim());
+   const password=form.querySelector('#account-password').value;
+   if(!names)throw {code:'name'};
+   if(new TextEncoder().encode(password).length>72)throw {code:'password_length'};
+   if(mode==='signup')await namedAccountRequest('register',names,password);
+   const email=await accountLoginAddress(names);
+   let result=await cloud.auth.signInWithPassword({email,password});
+   if(mode==='login'&&!names.code&&(result.error?.code==='invalid_credentials'||/invalid login/i.test(result.error?.message||''))){
+     const session=await namedAccountRequest('legacy-login',names,password);
+     result=await cloud.auth.setSession(session);
+   }
+   if(result.error||!result.data?.session)throw result.error||Error('Missing session');
+   await enterAccount(result.data.user);
+ }catch(error){
+   status.textContent=authError(error,mode);
+   if(error?.code==='account_exists')form.querySelector('#account-code-field').open=true;
+ }finally{button.disabled=false}
 }
-async function enterAccount(user){cloudUser=user;saveReady=false;U={id:user.id,email:user.email,name:user.user_metadata?.full_name||'Elev',year:null};loadP();
+async function enterAccount(user){cloudUser=user;saveReady=false;U={id:user.id,email:user.email,loginCode:user.app_metadata?.cecmb_login_code||'',name:user.user_metadata?.full_name||'Elev',year:null};loadP();
   try{const {data,error}=await cloud.from('cecmb_profiles').select('*').eq('id',user.id).maybeSingle();if(error)throw error;profile=data;if(data){U.name=[data.first_name,data.last_name].join(' ').trim()||U.name;U.year=data.study_year;U.program=data.study_program||'AMG';U.language=data.study_language||'ro';if(!data.active)return inactivePage()}
     await pullCloud();yearPicker(false);
   }catch{view('<div class="glass"><h1>Nu am putut încărca profilul</h1><p>Progresul local este în siguranță. Verifică conexiunea, apoi încearcă din nou.</p><button class="pill" data-new="retry-login">Reîncearcă</button><button class="pill gh" data-new="logout">Deconectare</button></div>','Conectare')}
@@ -1669,7 +1736,7 @@ function resumeSession(){const r=P.resume;if(!r)return home();try{if(!resumeInfo
     let ex=exOf(r.e);if(r.uids){const qs=r.uids.map(id=>{const k=id.lastIndexOf('.'),source=exOf(id.slice(0,k));if(!source||source.y!==U.year)throw Error();return source.q[+id.slice(k+1)]});ex={id:r.e,q:qs,uids:r.uids,y:U.year}}
     if(!ex||ex.y!==U.year)throw Error();S={...r.state,e:ex};AS=null;clearInterval(timer);timer=S.exam?setInterval(tick,1000):null;if(S.exam&&S.end<=Date.now())return finish();return S.mode==='flash'?showF():render();
   }catch{S=null;AS=null;clearInterval(timer);delete P.resume;touchProgress();toast('Sesiunea nu mai este disponibilă. Progresul răspunsurilor este păstrat.');home()}}
-settings=function(){const p=preferences();view(`<h1>Setări</h1><p class="hero-note">Spațiul tău, în ritmul tău.</p><div class="glass"><p class="eyebrow">Contul meu</p><div class="hi">${esc(U.name)}</div><p class="muted">${esc(U.email)}</p><label for="settings-year">Anul de studii</label><select id="settings-year" class="full-select">${[1,2,3,4,5].map(y=>`<option value="${y}" ${U.year===y?'selected':''}>Anul ${y}</option>`).join('')}</select><button class="pill gh" data-new="change-year">Salvează anul</button>${U.guest?'<p class="muted">Previzualizare: datele rămân în acest browser. Creează un cont pentru sincronizare online.</p>':'<p class="muted" id="settings-sync">Progresul se păstrează la deconectare. Salvările offline se sincronizează când revii online.</p><button class="textbtn" data-new="sync">Sincronizează acum</button>'}</div><h2>Sunet și accesibilitate</h2><div class="glass"><div class="settings-row"><label for="pref-sound">Sunete de răspuns<small>Feedback discret pentru corect și greșit</small></label><input id="pref-sound" type="checkbox" ${p.sound?'checked':''}></div><div class="settings-row"><label for="pref-volume">Volum <span id="volume-value">${p.volume}%</span></label><input id="pref-volume" type="range" min="0" max="100" value="${p.volume}"></div><button class="textbtn" data-new="sound-test">♫ Ascultă un exemplu</button><div class="settings-row"><label for="pref-motion">Animații<small>Respectă și setarea de mișcare redusă a dispozitivului</small></label><input id="pref-motion" type="checkbox" ${p.motion?'checked':''}></div><div class="settings-row"><label for="pref-large">Text mai mare<small>Mai ușor de citit întrebările și variantele</small></label><input id="pref-large" type="checkbox" ${p.large?'checked':''}></div></div><h2>Datele tale</h2><div class="glass"><button class="pill gh" data-new="export">Descarcă progresul</button>${U.guest?'':`<button class="pill gh" data-new="deactivate">Dezactivează contul</button><p class="muted">O pauză reversibilă: progresul rămâne salvat. Poți reactiva contul la următoarea conectare.</p>`}</div>${U.guest?'':`<div class="glass danger-zone"><h2>Ștergere permanentă</h2><p class="muted">Contul și progresul online vor fi șterse. Exportă progresul înainte, dacă vrei o copie.</p><label for="delete-password">Parola contului</label><input id="delete-password" type="password" autocomplete="current-password"><label for="delete-confirm">Scrie ȘTERGE</label><input id="delete-confirm" autocomplete="off"><button class="pill r" data-new="delete">Șterge definitiv contul</button><p class="err" id="delete-error" role="status"></p></div>`}<button class="pill gh" data-go="home">← Acasă</button>`,'Setări')};
+settings=function(){const p=preferences();view(`<h1>Setări</h1><p class="hero-note">Spațiul tău, în ritmul tău.</p><div class="glass"><p class="eyebrow">Contul meu</p><div class="hi">${esc(U.name)}</div>${U.loginCode?`<p class="muted">Cod de conectare ${esc(U.loginCode)}</p>`:''}<label for="settings-year">Anul de studii</label><select id="settings-year" class="full-select">${[1,2,3,4,5].map(y=>`<option value="${y}" ${U.year===y?'selected':''}>Anul ${y}</option>`).join('')}</select><button class="pill gh" data-new="change-year">Salvează anul</button>${U.guest?'<p class="muted">Previzualizare: datele rămân în acest browser. Creează un cont pentru sincronizare online.</p>':'<p class="muted" id="settings-sync">Progresul se păstrează la deconectare. Salvările offline se sincronizează când revii online.</p><button class="textbtn" data-new="sync">Sincronizează acum</button>'}</div><h2>Sunet și accesibilitate</h2><div class="glass"><div class="settings-row"><label for="pref-sound">Sunete de răspuns<small>Feedback discret pentru corect și greșit</small></label><input id="pref-sound" type="checkbox" ${p.sound?'checked':''}></div><div class="settings-row"><label for="pref-volume">Volum <span id="volume-value">${p.volume}%</span></label><input id="pref-volume" type="range" min="0" max="100" value="${p.volume}"></div><button class="textbtn" data-new="sound-test">♫ Ascultă un exemplu</button><div class="settings-row"><label for="pref-motion">Animații<small>Respectă și setarea de mișcare redusă a dispozitivului</small></label><input id="pref-motion" type="checkbox" ${p.motion?'checked':''}></div><div class="settings-row"><label for="pref-large">Text mai mare<small>Mai ușor de citit întrebările și variantele</small></label><input id="pref-large" type="checkbox" ${p.large?'checked':''}></div></div><h2>Datele tale</h2><div class="glass"><button class="pill gh" data-new="export">Descarcă progresul</button>${U.guest?'':`<button class="pill gh" data-new="deactivate">Dezactivează contul</button><p class="muted">O pauză reversibilă: progresul rămâne salvat. Poți reactiva contul la următoarea conectare.</p>`}</div>${U.guest?'':`<div class="glass danger-zone"><h2>Ștergere permanentă</h2><p class="muted">Contul și progresul online vor fi șterse. Exportă progresul înainte, dacă vrei o copie.</p><label for="delete-password">Parola contului</label><input id="delete-password" type="password" autocomplete="current-password"><label for="delete-confirm">Scrie ȘTERGE</label><input id="delete-confirm" autocomplete="off"><button class="pill r" data-new="delete">Șterge definitiv contul</button><p class="err" id="delete-error" role="status"></p></div>`}<button class="pill gh" data-go="home">← Acasă</button>`,'Setări')};
 async function deleteOwnAccount(button){const err=$('#delete-error');if($('#delete-confirm').value.trim()!=='ȘTERGE'||!$('#delete-password').value){err.textContent='Introdu parola și scrie ȘTERGE pentru a confirma.';return}button.disabled=true;try{const {error}=await cloud.auth.signInWithPassword({email:U.email,password:$('#delete-password').value});if(error)throw error;const {data,error:delError}=await cloud.functions.invoke('cecmb-delete-account',{body:{confirm:'STERGE'}});if(delError||!data?.ok)throw delError||Error();const id=U.id;clearTimeout(SYNC_T);localStorage.removeItem('cmb:p:'+id);await cloud.auth.signOut({scope:'local'});U=null;S=null;AS=null;cloudUser=null;P=EMPTY();entry('Contul a fost șters.')}catch{err.textContent='Ștergerea nu s-a încheiat. Verifică parola și conexiunea.';button.disabled=false}}
 document.body.addEventListener('change',e=>{if(!e.target.id.startsWith('pref-'))return;const p={...preferences()};p.sound=$('#pref-sound').checked;p.volume=+$('#pref-volume').value;p.motion=$('#pref-motion').checked;p.large=$('#pref-large').checked;P.prefs=p;$('#volume-value').textContent=p.volume+'%';applyPreferences();saveP()});
 document.body.addEventListener('input',e=>{if(e.target.id==='pref-volume')$('#volume-value').textContent=e.target.value+'%';if(U&&(e.target.matches('.tin,[data-anat-input],[data-anat-exam-input]'))){checkpoint();touchProgress()}});
@@ -1682,7 +1749,6 @@ document.body.addEventListener('click',async e=>{const b=e.target.closest('[data
     case 'auth-login':authMode='login';return entry();case 'auth-signup':authMode='signup';return entry();
     case 'demo':U={id:'cecmb-demo',name:'Viitor coleg',email:'Previzualizare fără cont',guest:true,year:null};loadP();return yearPicker(true);
     case 'retry-login':return enterAccount(cloudUser);case 'logout':return logoutAccount();
-    case 'forgot':{if(!cloud)return toast('Verifică internetul și reîncarcă pagina.');const email=$('#account-email').value.trim();if(!email||!$('#account-email').checkValidity())return $('#authErr').textContent='Introdu mai întâi o adresă de email validă.';b.disabled=true;const {error}=await cloud.auth.resetPasswordForEmail(email);$('#authErr').textContent=error?authError(error):'Dacă adresa este înregistrată, vei primi un email pentru resetarea parolei.';b.disabled=false;return}
     case 'resume':return resumeSession();case 'spaced-home':return spacedHome();case 'spaced':case 'short':return startSmall(exOf(b.dataset.eid),action);
     case 'previous':if(S&&S.i>0){readT();S.i--;render()}return;
     case 'sound-test':return sound('ok');case 'sync':await pushP();return toast(P._dirty?'Progresul este local; sincronizarea va fi reîncercată.':'Progres sincronizat.');
