@@ -788,3 +788,181 @@ function installAdminStatistics(){
 }
 
 installAdminStatistics();
+function installExamMaterials(){
+ const text=studyText;
+ const giftTitle=()=>text('Ai materiale pentru examene?','Есть материалы для экзаменов?');
+ const sendTitle=()=>text('Trimite materiale','Отправить материалы');
+ const inboxTitle=()=>text('Materiale primite','Полученные материалы');
+ const accepted='.pdf,.docx,.pptx,.xlsx,.jpg,.jpeg,.png,.webp,.heic,.heif';
+ const back='<button type="button" class="pill gh" data-exam-materials="home">';
+ const sizeText=bytes=>bytes<1024*1024?`${Math.max(1,Math.round(bytes/1024))} KB`:`${(bytes/(1024*1024)).toFixed(1)} MB`;
+ const signedIn=()=>!!cloud&&!!U?.id&&!U.guest;
+ const errors={
+  sign_in:['Conectează-te din nou și încearcă.','Войдите снова и повторите попытку.'],
+  access:['Secțiunea este disponibilă administratorului.','Раздел доступен администратору.'],
+  size_or_format:['Verifică formatul fișierului și limita de 10 MB.','Проверьте формат файла и ограничение в 10 МБ.'],
+  conflict:['Selectează din nou fișierul pentru a-l trimite.','Выберите файл снова, чтобы отправить его.'],
+  daily_limit:['Ai atins limita de 20 de fișiere în 24 de ore.','Вы достигли лимита в 20 файлов за 24 часа.'],
+  slow_down:['Așteaptă un minut și încearcă din nou.','Подождите минуту и попробуйте ещё раз.'],
+  missing:['Fișierul nu a fost găsit.','Файл не найден.'],
+ };
+ async function request(body){
+  const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),body instanceof FormData?90000:30000);
+  try{
+   const {data,error}=await cloud.functions.invoke('cecmb-exam-materials',{body,signal:controller.signal});
+   if(!error)return data;
+   const response=typeof error.context?.json==='function'?await error.context.json().catch(()=>null):null;
+   const words=errors[response?.code]||(error.context?.status===401?errors.sign_in:null);
+   throw new Error(words?text(...words):text('Verifică conexiunea și încearcă din nou.','Проверьте подключение и повторите попытку.'));
+  }finally{clearTimeout(timeout);}
+ }
+
+ function insertHomeCard(){
+  const main=$('#main');
+  if(!U?.year||!main||main.querySelector('#exam-materials-card, #statistics-confirm'))return;
+  const first=main.querySelector('.hero-title')?.closest('.glass')||main.querySelector('#cmb-level-slot');
+  const card=`<section class="glass" id="exam-materials-card" aria-labelledby="exam-materials-title">
+   <span class="materials-icon" aria-hidden="true">📚</span>
+   <div><h2 id="exam-materials-title">${giftTitle()}</h2>
+   <p>${text('Trimite subiecte, fișe de pregătire sau rezolvări.','Поделитесь заданиями, материалами для подготовки или решениями.')}</p></div>
+   <button type="button" class="pill materials-action" data-exam-materials="send">${signedIn()?sendTitle():text('Conectează-te pentru a trimite','Войдите, чтобы отправить')}</button>
+  </section>`;
+  if(first)first.insertAdjacentHTML('afterend',card);else main.insertAdjacentHTML('afterbegin',card);
+ }
+ const oldHome=home;
+ home=function(...args){const result=oldHome(...args);insertHomeCard();return result;};
+ if($('#main')?.querySelector('.hero-title, #cmb-level-slot'))insertHomeCard();
+
+ function formPage(){
+  if(!signedIn()){if(U?.guest)void logoutAccount();return;}
+  const sender=U.id;
+  view(`<h1>${sendTitle()}</h1><form class="glass" id="exam-materials-form">
+   <label for="exam-material-files">${text('Alege fișierele','Выберите файлы')}</label>
+   <input id="exam-material-files" type="file" multiple accept="${accepted}" required aria-describedby="exam-material-limits">
+   <p id="exam-material-limits" class="muted">${text('Până la 5 fișiere odată, maximum 10 MB fiecare. PDF, Word, PowerPoint, Excel sau imagini.','До 5 файлов за раз, максимум 10 МБ каждый. PDF, Word, PowerPoint, Excel или изображения.')}</p>
+   <label for="exam-material-subject">${text('Disciplina (opțional)','Предмет (необязательно)')}</label>
+   <input id="exam-material-subject" name="subject" maxlength="120">
+   <p>${text('Fișierele vor fi vizibile doar administratorului Vlad Curniuc.','Файлы сможет просмотреть только администратор Влад Курнюк.')}</p>
+   <button type="submit" class="pill">${text('Trimite fișierele','Отправить файлы')}</button>
+   <p id="exam-material-status" role="status"></p><ul id="exam-material-results"></ul>
+   </form>${back}${text('← Acasă','← На главную')}</button>`,sendTitle());
+  const form=$('#exam-materials-form'),files=$('#exam-material-files'),subject=$('#exam-material-subject');
+  const status=$('#exam-material-status'),errorsList=$('#exam-material-results'),button=form.querySelector('button');
+  let queue=[],uploaded=0;
+  files.onchange=()=>{
+   status.textContent='';errorsList.replaceChildren();uploaded=0;subject.disabled=false;button.disabled=false;
+   files.setCustomValidity(files.files.length>5?text('Alege maximum 5 fișiere.','Выберите не более 5 файлов.'):'');
+   queue=files.validationMessage?[]:Array.from(files.files,file=>({file,id:crypto.randomUUID()}));
+  };
+  form.onsubmit=async event=>{
+   event.preventDefault();
+   if(!queue.length||!signedIn()||U.id!==sender)return;
+   const pending=[],discipline=subject.value.trim();
+   button.disabled=files.disabled=subject.disabled=true;
+   errorsList.replaceChildren();
+   for(const item of queue){
+    if(!signedIn()||U.id!==sender)break;
+    status.textContent=text(`Se trimite ${item.file.name}…`,`Отправляется ${item.file.name}…`);
+    try{
+     if(!item.file.size||item.file.size>10*1024*1024)throw new Error(text(...errors.size_or_format));
+     const data=new FormData();
+     data.set('id',item.id);data.set('subject',discipline);data.set('file',item.file);
+     if(!(await request(data))?.received)throw new Error(text('Trimiterea nu a fost confirmată.','Отправка не подтверждена.'));
+     uploaded++;
+    }catch(error){
+     pending.push(item);
+     const row=document.createElement('li');row.textContent=`${item.file.name} — ${error.message}`;
+     errorsList.append(row);
+    }
+   }
+   queue=pending;
+   status.textContent=pending.length?text(`Trimise: ${uploaded}. Poți reîncerca fișierele rămase.`,`Отправлено: ${uploaded}. Можно повторить отправку оставшихся файлов.`):
+    text(`Fișiere trimise: ${uploaded}. Mulțumim!`,`Файлов отправлено: ${uploaded}. Спасибо!`);
+   button.disabled=files.disabled=false;
+   if(!queue.length){files.value='';subject.disabled=false;}
+  };
+ }
+
+ const previousSettings=settings;
+ settings=function(...args){
+  const result=previousSettings(...args);
+  if(!signedIn())return result;
+  const account=U.id,main=$('#main'),danger=main.querySelector('.danger-zone');
+  if(!danger)return result;
+  request({action:'access'}).then(access=>{
+   if(access?.allowed&&signedIn()&&U.id===account&&danger.isConnected){
+    (main.querySelector('[data-admin-statistics="open"]')||danger).insertAdjacentHTML('beforebegin',
+     `<button type="button" class="pill gh" data-exam-materials="inbox"><span aria-hidden="true">📥</span> ${inboxTitle()}</button>`);
+   }
+  }).catch(()=>{});
+  return result;
+ };
+
+ async function inbox(page=0){
+  if(!signedIn())return;
+  const account=U.id;
+  view(`<h1>${inboxTitle()}</h1><div id="exam-material-inbox" aria-busy="true"></div>
+   <p role="status" id="exam-material-inbox-status">${text('Se încarcă…','Загрузка…')}</p>
+   <button type="button" class="pill gh" data-exam-materials="settings">${text('← Setări','← Настройки')}</button>`,inboxTitle());
+  const list=$('#exam-material-inbox'),status=$('#exam-material-inbox-status');
+  try{
+   const data=await request({action:'inbox',page});
+   if(!list.isConnected||U?.id!==account)return;
+   const date=new Intl.DateTimeFormat(studyRussian()?'ru-RU':'ro-RO',{dateStyle:'medium',timeStyle:'short',timeZone:'Europe/Chisinau'});
+   const entries=(data?.entries||[]).map(item=>{
+    const sender=item.sender?[item.sender.first_name,item.sender.last_name].filter(Boolean).join(' '):text('Cont indisponibil','Аккаунт недоступен');
+    return `<article class="glass material-entry"><h2>${esc(item.filename)}</h2>
+     <p>${esc(sender)} · ${esc(date.format(new Date(item.received_at)))} · ${sizeText(item.bytes)}</p>
+     ${item.subject?`<p>${esc(item.subject)}</p>`:''}
+     <button type="button" class="pill" data-exam-materials="download" data-id="${esc(item.id)}" data-filename="${esc(item.filename)}">${text('Descarcă','Скачать')}</button></article>`;
+   });
+   list.innerHTML=entries.join('')||`<p class="glass">${text('Nu ai primit încă fișiere.','Полученных файлов пока нет.')}</p>`;
+   list.insertAdjacentHTML('beforeend',`<div class="row">
+    ${page?`<button class="pill gh" data-exam-materials="inbox" data-page="${page-1}">${text('← Înapoi','← Назад')}</button>`:''}
+    ${data?.more?`<button class="pill gh" data-exam-materials="inbox" data-page="${page+1}">${text('Mai multe →','Далее →')}</button>`:''}</div>`);
+   status.textContent='';
+  }catch(error){if(list.isConnected&&U?.id===account)status.textContent=error.message;}
+  finally{list.setAttribute('aria-busy','false');}
+ }
+
+ async function download(button){
+  const account=U?.id,status=$('#exam-material-inbox-status');
+  button.disabled=true;
+  status.textContent=text('Se descarcă…','Скачивание…');
+  try{
+   const file=await request({action:'download',id:button.dataset.id});
+   if(!button.isConnected||U?.id!==account)return;
+   const url=URL.createObjectURL(file),link=document.createElement('a');
+   link.href=url;link.download=button.dataset.filename;
+   document.body.append(link);link.click();link.remove();
+   setTimeout(()=>URL.revokeObjectURL(url),30000);
+   status.textContent='';
+  }catch(error){if(button.isConnected&&U?.id===account)status.textContent=error.message;}
+  finally{button.disabled=false;}
+ }
+ document.body.addEventListener('click',event=>{
+  const button=event.target.closest('[data-exam-materials]');
+  if(!button)return;
+  switch(button.dataset.examMaterials){
+   case 'home':return home();
+   case 'send':return formPage();
+   case 'settings':return settings();
+   case 'inbox':return void inbox(Number(button.dataset.page||0));
+   case 'download':return void download(button);
+  }
+ });
+ document.head.insertAdjacentHTML('beforeend',`<style>
+ #exam-materials-card{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:.85rem;
+  margin-block:1rem;padding:1rem;border:1px solid #66d4fb;background:linear-gradient(125deg,#124875,#15356b);color:#fff}
+ #exam-materials-card h2{margin:0 0 .2rem;font-size:clamp(1.1rem,3.5vw,1.45rem)}
+ #exam-materials-card p{margin:0;color:#dcefff}
+ #exam-materials-card .materials-icon{display:grid;place-items:center;width:2.7rem;height:2.7rem;border-radius:.8rem;background:#ffffff20}
+ #exam-materials-card .materials-action{margin:0;padding-inline:1rem;min-height:2.75rem}
+ #exam-materials-form input[type=file]{display:block;width:100%;max-width:100%;padding:.5rem;font:inherit}
+ #exam-materials-form ul:empty{display:none}
+ .material-entry h2,#exam-material-status,#exam-material-results{overflow-wrap:anywhere}
+ @media(max-width:620px){#exam-materials-card{grid-template-columns:auto minmax(0,1fr)}#exam-materials-card .materials-action{grid-column:1/-1}}
+ </style>`);
+}
+
+installExamMaterials();
