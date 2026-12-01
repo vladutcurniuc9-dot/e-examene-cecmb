@@ -342,6 +342,7 @@ function installExamNotifications(legacyIds){
  orlReleaseNotice=()=>render();
  const originalNotice=$('#orl-notice-title')?.closest('section');
  if(originalNotice)originalNotice.outerHTML=render();
+ else if(!$('#exam-notifications'))$('#account-form')?.closest('.intro-form')?.insertAdjacentHTML('beforebegin',render());
  document.head.insertAdjacentHTML('beforeend',`<style>
  .exam-notices{padding:.8rem 1rem;margin-bottom:.75rem}
  .exam-notices summary{cursor:pointer;min-height:2.2rem;align-content:center}
@@ -384,3 +385,117 @@ function installExamNotifications(legacyIds){
 }
 
 installExamNotifications(["ro:AM:1:1:am1-bacteriology","ro:AM:1:1:am1-computer","ro:AM:1:1:am1-hygiene","ro:AM:1:1:am1-latin","ro:AM:1:1:am1-nursing","ro:AM:2:1:am2-surgery","ro:AM:3:1:am3-infections","ro:AMG:1:1:existing-anatomie-imagini","ro:AMG:1:1:existing-anatomie-teorie","ro:AMG:2:1:amg2-nursing","ro:AMG:2:1:amg2-pharmacology","ro:AMG:3:1:amg3-latin","ro:AMG:3:1:amg3-nursing","ro:AMG:4:1:amg4-gastro","ro:AMG:4:1:amg4-nursing","ro:AMG:4:1:amg4-pediatrics","ro:AMG:4:1:amg4-perinatal","ro:AMG:4:1:amg4-surgery","ro:AMG:5:1:amg5-endocrinology","ro:AMG:5:1:amg5-infections","ru:AMG:1:1:existing-anatomie-imagini","ru:AMG:1:1:existing-anatomie-teorie","ru:AMG:2:1:amg2-nursing","ru:AMG:4:1:amg4-romanian"]);
+function installCmbPodium(){
+ const label=(ro,ru)=>studyText(ro,ru);
+ const title=()=>label('Clasamentul CMB','Рейтинг CMB');
+ const number=n=>Number(n||0).toLocaleString(studyRussian()?'ru-RU':'ro-RO');
+ const calendarDate=d=>new Intl.DateTimeFormat(studyRussian()?'ru-RU':'ro-RO',{
+  timeZone:'Europe/Chisinau',day:'numeric',month:'long',year:'numeric'
+ }).format(new Date(d+'T12:00:00Z'));
+ const caption=()=>label('Participare automată','Автоматическое участие');
+
+ function choices(period,previous){
+  const sections=[['week',label('Săptămânal','За неделю')],['month',label('Lunar','За месяц')]];
+  const editions=[['current',label('Ediția curentă','Текущий период')],['previous',label('Ediția anterioară','Предыдущий период')]];
+  return `<div class="row" role="group" aria-label="${label('Perioada clasamentului','Период рейтинга')}">
+   ${sections.map(([value,text])=>`<button class="pill ${value===period?'':'gh'}" type="button" data-cmb-podium-period="${value}"
+    aria-pressed="${value===period}">${text}</button>`).join('')}</div>
+   <label for="cmb-podium-edition">${label('Ediție','Период')}</label>
+   <select class="full-select" id="cmb-podium-edition">${editions.map(([value,text])=>
+    `<option value="${value}" ${(value==='previous')===previous?'selected':''}>${text}</option>`).join('')}</select>`;
+ }
+ function podium(data){
+  if(!data.podium.length)return `<p class="glass" role="status">${label(
+   'Încă nu s-a înregistrat XP competitiv în această perioadă.',
+   'В этом периоде ещё нет подтверждённых рейтинговых XP.')}</p>`;
+  const labels=['','🥇','🥈','🥉'];
+  const medals=data.podium.slice(0,3).map(row=>`<li class="cmb-podium podium-${Number(row.position)}">
+    <span class="podium-crown" aria-hidden="true">${labels[row.position]||''}</span>
+    <b>${label('Locul','Место')} ${Number(row.position)}</b>
+    <small>${esc(row.name)}${row.is_me?label(' · tu',' · вы'):''}</small>
+    <strong>${number(row.xp)} XP</strong>
+    <small>${number(row.correct)} ${label(row.correct===1?'răspuns corect distinct':'răspunsuri corecte distincte','правильных ответов на разные вопросы')}</small>
+   </li>`).join('');
+  return `<ol class="cmb-podium-grid cmb-auto-podium" aria-label="${label('Primele trei locuri','Первые три места')}">${medals}</ol>`;
+ }
+ cmbBoard=async function(period='week',previous=false,focus=''){
+  if(!U)return;
+  if(U.guest)return cmbLoginCard(title());
+  const owner=U;
+  const message=label('Clasamentul se încarcă…','Рейтинг загружается…');
+  view(`<h1>${title()}</h1><p class="hero-note">${caption()} · ${label('Toate grupele','Все группы')}</p>
+   <section class="glass" id="cmb-podium-controls">${choices(period,previous)}</section>
+   <section id="cmb-podium-results" aria-busy="true"><p role="status">${message}</p></section>
+   <p class="path-note">${label(
+    'Contează XP-ul competitiv validat în perioada aleasă. La egalitate au prioritate răspunsurile corecte la întrebări distincte, fără indicii, din prima încercare.',
+    'Учитываются подтверждённые рейтинговые XP за выбранный период. При равенстве важнее число разных вопросов, решённых правильно с первой попытки и без подсказок.')}</p>${cmbBack()}`,title());
+  if(focus==='period')$(`[data-cmb-podium-period="${period}"]`)?.focus({preventScroll:true});
+  if(focus==='edition')$('#cmb-podium-edition')?.focus({preventScroll:true});
+  const current=cmbBeginPage('board');
+  const target=$('#cmb-podium-results');
+  try{
+   const data=await cmbApi('board',{period,previous});
+   if(!current()||U!==owner||!target.isConnected)return;
+   if(data?.period!==period||!Array.isArray(data.podium))throw Error(label('Rezultatele nu sunt încă disponibile.','Результаты пока недоступны.'));
+   target.innerHTML=`<p class="muted">${calendarDate(data.start)} – ${calendarDate(data.end)}</p>${podium(data)}`;
+  }catch(error){
+   if(current()&&target.isConnected)target.innerHTML=`<div class="glass"><p role="status">${esc(error.message)}</p>
+    <button class="pill gh" data-cmb-podium-period="${period}">${label('Încearcă din nou','Повторить')}</button></div>`;
+  }finally{
+   if(current()&&target.isConnected)target.setAttribute('aria-busy','false');
+  }
+ };
+ const originalCard=cmbHome;
+ cmbHome=()=>originalCard().replace('Competiție opțională',caption());
+ const homeSlot=$('#cmb-home');
+ if(homeSlot)homeSlot.innerHTML=cmbHome();
+
+ const originalProfile=cmbProfile;
+ cmbProfile=async function(){
+  const owner=U;
+  await originalProfile();
+  const form=$('#cmb-profile-form');
+  if(U!==owner||CMB.page!=='profile'||!form)return;
+  form.querySelector('#cmb-opt-in')?.closest('label')?.remove();
+  form.querySelector('#cmb-show-year')?.closest('label')?.remove();
+  const heading=form.previousElementSibling;
+  if(heading?.tagName==='H2')heading.textContent=label('Preferințe','Настройки');
+  form.querySelector('label[for="cmb-public-name"]').textContent=label('Numele profilului','Имя профиля');
+  const photoNote=$('.cmb-profile-head small.muted');
+  if(photoNote)photoNote.textContent=label('Fotografia este vizibilă în profilul tău.','Фотография видна в вашем профиле.');
+  form.insertAdjacentHTML('afterbegin',`<p class="muted">${label(
+   'Conturile active intră automat în clasament. În podium apare un cod de elev pentru fiecare ediție.',
+   'Активные аккаунты участвуют автоматически. На пьедестале для каждого периода используется код учащегося.')}</p>`);
+  form.onsubmit=async event=>{
+   event.preventDefault();
+   try{
+    await cmbApi('profile-save',{public_name:form.querySelector('#cmb-public-name').value,
+     ai_history:form.querySelector('#cmb-ai-history').checked});
+    if(U!==owner)return;
+    await cmbRefresh();
+    if(U===owner)toast(label('Preferințele au fost salvate.','Настройки сохранены.'));
+   }catch(error){
+    if(form.isConnected)form.querySelector('#cmb-profile-error').textContent=error.message;
+   }
+  };
+ };
+ document.head.insertAdjacentHTML('beforeend',`<style>
+ .cmb-auto-podium{list-style:none;padding:0}.cmb-auto-podium .podium-1{order:-1}
+ #cmb-podium-controls{display:grid;gap:.55rem}
+ #cmb-podium-controls select{margin:0}
+ @media(min-width:680px){.cmb-auto-podium .podium-1{order:0;grid-column:2;grid-row:1}
+ .cmb-auto-podium .podium-2{grid-column:1;grid-row:1}}
+ </style>`);
+ document.body.addEventListener('click',event=>{
+  const button=event.target.closest('[data-cmb-podium-period]');
+  if(!button)return;
+  return cmbBoard(button.dataset.cmbPodiumPeriod,$('#cmb-podium-edition')?.value==='previous','period');
+ });
+ document.body.addEventListener('change',event=>{
+  if(event.target.id!=='cmb-podium-edition')return;
+  const period=$('[data-cmb-podium-period][aria-pressed="true"]')?.dataset.cmbPodiumPeriod||'week';
+  return cmbBoard(period,event.target.value==='previous','edition');
+ });
+}
+
+installCmbPodium();
