@@ -499,3 +499,296 @@ function installCmbPodium(){
 }
 
 installCmbPodium();
+function installAdminStatistics(){
+ const title='Date statistice';
+ const number=value=>Number(value||0).toLocaleString('ro-RO');
+ const localDate=value=>value?new Intl.DateTimeFormat('ro-RO',{
+  dateStyle:'short',timeStyle:'short',timeZone:'Europe/Chisinau',
+ }).format(new Date(value)):'—';
+ const hourLabel=value=>new Intl.DateTimeFormat('ro-RO',{
+  hour:'2-digit',minute:'2-digit',timeZone:'Europe/Chisinau',
+ }).format(new Date(value));
+ const production=location.origin==='https://e-examene-cmb.pages.dev';
+ const activateMatch=/^#statistics-setup=([a-f0-9]{64})$/.exec(location.hash);
+ let activation=activateMatch?.[1]||'',activationShown=null;
+ if(activateMatch)history.replaceState(history.state,'',location.pathname+location.search);
+ let stamp=0,handle=null,session=null,actor=null,period=24;
+ let filter={query:'',program:'',year:0,online:false,page:0};
+ const backSetup='<button class="pill gh" data-admin-statistics="settings">← Setări</button>';
+ const chartDates=new Intl.DateTimeFormat('ro-RO',{day:'numeric',month:'short',timeZone:'Europe/Chisinau'});
+
+ async function api(action,fields={}){
+  const controller=new AbortController(),deadline=setTimeout(()=>controller.abort(),20000);
+  try{
+   const {data,error}=await cloud.functions.invoke('cecmb-statistics',{body:{action,...fields},signal:controller.signal});
+   if(error){
+    const code=error.context?.status;
+    const payload=typeof error.context?.json==='function'?await error.context.json().catch(()=>null):null;
+    const problem=new Error(payload?.error||'Statisticile sunt indisponibile momentan.');
+    problem.status=code;
+    throw problem;
+   }
+   return data;
+  }finally{clearTimeout(deadline);}
+ }
+ function lock(){
+  clearInterval(handle);
+  handle=null;
+  session=null;
+  actor=null;
+  stamp++;
+ }
+ function current(ticket){
+  return stamp===ticket&&U===actor&&!!$('#admin-statistics');
+ }
+ function getToken(){
+  return U===actor&&session&&session.expires>Date.now()?session.token:'';
+ }
+ function actionButton(text,action){
+  return `<button class="pill gh" data-admin-statistics="${action}">${text}</button>`;
+ }
+ function showPassword(message=''){
+  lock();
+  if(!U||U.guest)return;
+  const account=U;
+  view(`<h1>${title}</h1><form class="glass" id="statistics-password-form">
+   <label for="statistics-password">Parola pentru statistici</label>
+   <input id="statistics-password" type="password" autocomplete="off" required maxlength="128">
+   <button class="pill" type="submit">Deschide statisticile</button>
+   <p class="err" id="statistics-password-error" role="status">${esc(message)}</p>
+   </form>${backSetup}`,title);
+  const form=$('#statistics-password-form');
+  form.onsubmit=async event=>{
+   event.preventDefault();
+   const button=form.querySelector('button'),input=form.querySelector('input');
+   const password=input.value;
+   input.value='';
+   button.disabled=true;
+   try{
+    const result=await api('unlock',{password});
+    if(U!==account||!form.isConnected)return;
+    actor=U;
+    session=result;
+    dashboard('overview');
+   }catch(error){
+    if(U===account&&form.isConnected){
+     $('#statistics-password-error').textContent=error.message;
+     input.focus();
+    }
+   }finally{button.disabled=false;}
+  };
+ }
+ function showActivation(hint=''){
+  if(!activation||!U||U.guest)return;
+  lock();
+  const account=U;
+  view(`<h1>Activează datele statistice</h1><div class="glass">
+   <p>Confirmă accesul pentru contul cu care ești conectat.</p>
+   <button class="pill" id="statistics-confirm">Activează accesul</button>
+   <p class="err" id="statistics-activation-error" role="status">${esc(hint)}</p></div>${backSetup}`,title);
+  const button=$('#statistics-confirm');
+  button.onclick=async()=>{
+   button.disabled=true;
+   try{
+    await api('activate',{activation});
+    activation='';
+    if(U===account&&button.isConnected)showPassword();
+   }catch(error){
+    if(U===account&&button.isConnected)$('#statistics-activation-error').textContent=error.message;
+   }finally{button.disabled=false;}
+  };
+ }
+ function maybeActivate(){
+  if(!activation||!U?.year||U.guest||activationShown===U.id)return;
+  activationShown=U.id;
+  showActivation();
+ }
+ const previousHome=home;
+ home=function(...args){
+  const result=previousHome(...args);
+  maybeActivate();
+  return result;
+ };
+ const previousSettings=settings;
+ settings=function(...args){
+  lock();
+  const result=previousSettings(...args);
+  if(!cloud||!U?.year||U.guest)return result;
+  const account=U,main=$('#main');
+  main.insertAdjacentHTML('beforeend','<div id="admin-statistics-settings-slot"></div>');
+  const slot=$('#admin-statistics-settings-slot');
+  api('access').then(permission=>{
+   if(U!==account||!slot.isConnected)return;
+   if(permission.enabled)slot.innerHTML=`<button class="tile" data-admin-statistics="open">
+    <span aria-hidden="true">📊</span> ${title}<small>Trafic și activitate de studiu</small></button>`;
+   else if(permission.pending&&activation)slot.innerHTML=actionButton('Activează datele statistice','activate');
+  }).catch(()=>{});
+  return result;
+ };
+
+ function dashboard(mode,student=''){
+  if(!getToken())return showPassword('Sesiunea pentru statistici a expirat.');
+  clearInterval(handle);
+  const overview=mode==='overview';
+  view(`<section id="admin-statistics" data-screen="${mode}">
+   <h1>${title}</h1><div class="row">
+    <button class="pill ${overview?'':'gh'}" data-admin-statistics="overview" aria-pressed="${overview}">Trafic</button>
+    <button class="pill ${overview?'gh':''}" data-admin-statistics="students" aria-pressed="${!overview}">Elevi</button>
+    ${actionButton('Blochează','settings')}
+   </div>
+   ${overview?`<div class="row statistics-controls"><label for="statistics-period">Interval</label>
+     <select id="statistics-period" class="full-select">${[24,72,168].map(hours=>`<option value="${hours}" ${period===hours?'selected':''}>${hours===24?'Ultimele 24 de ore':hours===72?'Ultimele 3 zile':'Ultimele 7 zile'}</option>`).join('')}</select>
+     ${actionButton('Actualizează','refresh')}</div>`:mode==='students'?studentFilters():actionButton('← Toți elevii','students')}
+   <div id="stats-results" aria-busy="true"><p role="status">Se încarcă statisticile…</p></div>
+   </section>`,title);
+  if(mode==='students')$('#statistics-student-search').onsubmit=event=>{
+   event.preventDefault();
+   const fields=new FormData(event.currentTarget);
+   filter={query:String(fields.get('query')||''),program:String(fields.get('program')||''),
+    year:Number(fields.get('year')||0),online:fields.has('online'),page:0};
+   fill('students');
+  };
+  fill(mode,student);
+  if(overview)handle=setInterval(()=>{
+   if(!$('#admin-statistics')||U!==actor){lock();return;}
+   if(!document.hidden)fill('overview');
+  },30000);
+ }
+ async function fill(mode,student=''){
+  const token=getToken();
+  if(!token)return showPassword('Sesiunea pentru statistici a expirat.');
+  const ticket=++stamp,target=$('#stats-results');
+  if(!target)return;
+  target.setAttribute('aria-busy','true');
+  try{
+   const options=mode==='overview'?{hours:period}:mode==='students'?filter:{student};
+   const data=await api(mode,{...options,stats_token:token});
+   if(!current(ticket)||!target.isConnected)return;
+   target.innerHTML=mode==='overview'?overviewHTML(data):mode==='students'?studentsHTML(data):studentHTML(data);
+  }catch(error){
+   if(!current(ticket))return;
+   if([401,423].includes(error.status))return showPassword(error.message);
+   target.innerHTML=`<p class="err" role="status">${esc(error.message)}</p>`;
+  }finally{if(current(ticket))target.setAttribute('aria-busy','false');}
+ }
+ function metrics(values){
+  return `<div class="cmb-metrics">${values.map(([value,label])=>`<div><b>${number(value)}</b><small>${label}</small></div>`).join('')}</div>`;
+ }
+ function table(headers,rows,empty='Nu sunt date pentru acest interval.'){
+  return rows.length?`<div class="cmb-table-wrap"><table class="cmb-board-table">
+   <thead><tr>${headers.map(label=>`<th scope="col">${label}</th>`).join('')}</tr></thead>
+   <tbody>${rows.map(cells=>`<tr>${cells.map(value=>`<td>${value}</td>`).join('')}</tr>`).join('')}</tbody>
+   </table></div>`:`<p class="muted">${empty}</p>`;
+ }
+ function overviewHTML(data){
+  const hourly=data.hourly||[],recent=hourly.slice(-24);
+  const max=Math.max(1,...recent.map(item=>Number(item.browsers)));
+  return metrics([[data.browsers_online,'Sesiuni de browser active'],[data.students_online,'Elevi online'],
+   [data.visiting_sessions,'Sesiuni de browser în interval'],[data.page_loads,'Încărcări ale platformei'],
+   [data.registered,'Profiluri înregistrate'],[data.new_profiles,'Profiluri noi'],
+   [data.learning_sessions,'Sesiuni de studiu'],[data.finished_exams,'Examene finalizate'],
+   [data.answers,'Răspunsuri înregistrate'],[data.correct,'Răspunsuri corecte fără indicii']])+ 
+   `<p class="muted">„Online” înseamnă activitate în ultimele 3 minute. Sesiunile de browser estimează traficul.
+   ${data.traffic_started_at?'Trafic înregistrat de la '+localDate(data.traffic_started_at)+'.':'Încă nu s-a înregistrat trafic cu acest contor.'}
+   Actualizat la ${localDate(data.generated_at)}.</p>
+   <h2>Trafic pe oră</h2>
+   <div class="glass stats-hour-chart" aria-hidden="true">${recent.map((item,i)=>`<div title="${hourLabel(item.hour)} · ${number(item.browsers)} sesiuni">
+    <i style="height:${Math.max(2,100*Number(item.browsers)/max)}%"></i>
+    <small>${i%4===0?hourLabel(item.hour).slice(0,2):''}</small></div>`).join('')}</div>
+   <details class="glass"><summary>Tabel orar complet</summary>${table(['Oră','Sesiuni de browser','Încărcări','Răspunsuri','Corecte'],
+    [...hourly].reverse().map(row=>[chartDates.format(new Date(row.hour))+' '+hourLabel(row.hour),number(row.browsers),number(row.page_loads),number(row.answered),number(row.correct_answers)]))}</details>
+   <h2>Discipline exersate</h2>${table(['Disciplină','Elevi','Sesiuni'],data.subjects.map(row=>[esc(row.title),number(row.learners),number(row.sessions)]))}
+   <h2>Profiluri active pe grupe</h2>${table(['Program','An','Limbă','Elevi'],data.groups.map(row=>[esc(row.program),esc(row.year),esc(row.language),number(row.accounts)]))}`;
+ }
+ function studentFilters(){
+  const programOptions=[['','Toate programele'],['AM','AM'],['AMG','AMG']];
+  return `<form class="glass" id="statistics-student-search">
+   <label for="statistics-name">Caută după nume sau prenume</label>
+   <input id="statistics-name" name="query" type="search" maxlength="100" value="${esc(filter.query)}">
+   <div class="statistics-filter">
+    <label>Program<select class="full-select" name="program">${programOptions.map(([value,label])=>`<option value="${value}" ${value===filter.program?'selected':''}>${label}</option>`).join('')}</select></label>
+    <label>An<select class="full-select" name="year">${[0,1,2,3,4,5].map(year=>`<option value="${year}" ${year===filter.year?'selected':''}>${year?'Anul '+year:'Toți anii'}</option>`).join('')}</select></label>
+   </div>
+   <label class="cmb-check"><input type="checkbox" name="online" ${filter.online?'checked':''}> Doar elevii online</label>
+   <button class="pill" type="submit">Caută</button>
+   </form>`;
+ }
+ function status(student){
+  return student.online?'Online':student.active?'Offline':'Cont inactiv';
+ }
+ function studentsHTML(data){
+  return `<p role="status">${number(data.total)} profiluri găsite</p>
+   ${table(['Elev','Grupă','Stare','Ultima prezență'],data.students.map(row=>[
+    `<button class="textbtn" data-admin-statistics="student" data-student="${esc(row.id)}">${esc(row.first_name+' '+row.last_name)}</button>`,
+    esc(row.study_program+' · '+row.study_year+' · '+row.study_language),status(row),localDate(row.last_seen),
+    ]),'Nu am găsit elevi pentru această căutare.')}
+   <div class="row"><button class="pill gh" data-admin-statistics="previous" ${filter.page===0?'disabled':''}>← Anteriorii</button>
+   <button class="pill gh" data-admin-statistics="next" ${(filter.page+1)*20>=data.total?'disabled':''}>Următorii →</button></div>`;
+ }
+ function studentHTML(data){
+  const student=data.student,s=data.summary||{};
+  const state={active:'În curs',finished:'Finalizată',abandoned:'Abandonată',expired:'Expirată'};
+  return `<h2>${esc(student.first_name+' '+student.last_name)}</h2>
+   <p class="hero-note">${esc(student.study_program+' · Anul '+student.study_year+' · '+student.study_language)} · ${status(student)}</p>
+   <p>Profil creat la ${localDate(student.created_at)} · Ultima prezență ${localDate(student.last_seen)}</p>
+   ${metrics([[s.total_xp,'XP validat'],[s.correct,'Răspunsuri corecte'],[s.wrong,'Răspunsuri greșite'],
+    [s.exams,'Examene valide'],[Math.floor(Number(s.active_seconds||0)/60),'Minute de studiu înregistrate']])}
+   <h3>Sesiuni recente de studiu</h3>
+   ${table(['Disciplină','Mod','Stare','Ultima activitate','Răspunsuri','Corecte'],data.sessions.map(row=>[
+    esc(row.title),row.mode==='exam'?'Examen':'Exersare',state[row.status]||'—',
+    localDate(row.last_activity),number(row.answered),row.correct===null?'—':number(row.correct),
+   ]),'Acest elev nu are încă sesiuni înregistrate pe server.')}`;
+ }
+ document.body.addEventListener('click',event=>{
+  const button=event.target.closest('[data-admin-statistics]');
+  if(!button)return;
+  switch(button.dataset.adminStatistics){
+   case 'open':return showPassword();
+   case 'activate':return showActivation();
+   case 'settings':return settings();
+   case 'overview':return dashboard('overview');
+   case 'students':return dashboard('students');
+   case 'student':return dashboard('student',button.dataset.student);
+   case 'refresh':return fill('overview');
+   case 'previous':filter.page=Math.max(0,filter.page-1);return fill('students');
+   case 'next':filter.page++;return fill('students');
+  }
+ });
+ document.body.addEventListener('change',event=>{
+  if(event.target.id!=='statistics-period')return;
+  period=Number(event.target.value);
+  fill('overview');
+ });
+ document.head.insertAdjacentHTML('beforeend',`<style>
+ #admin-statistics .statistics-controls{margin:1rem 0;align-items:center}
+ #admin-statistics .statistics-controls select{width:auto;margin:0}
+ #admin-statistics .statistics-filter{display:grid;grid-template-columns:1fr 1fr;gap:.65rem}
+ #admin-statistics .stats-hour-chart{display:grid;grid-template-columns:repeat(24,minmax(0,1fr));gap:clamp(2px,.6vw,8px)}
+ #admin-statistics .stats-hour-chart div{height:136px;position:relative;display:flex;justify-content:center;align-items:flex-end;padding-bottom:1.15rem}
+ #admin-statistics .stats-hour-chart i{width:100%;background:#85dcff;border-radius:4px 4px 0 0}
+ #admin-statistics .stats-hour-chart small{position:absolute;bottom:0;font-size:.68rem}
+ #admin-statistics-settings-slot:not(:empty){margin-top:1rem}
+ </style>`);
+ maybeActivate();
+
+ if(production&&cloud){
+  let lastVisit=0,firstVisit=true,browser;
+  try{
+   browser=sessionStorage.getItem('cecmb:site-browser')||crypto.randomUUID();
+   sessionStorage.setItem('cecmb:site-browser',browser);
+  }catch{browser=crypto.randomUUID();}
+  async function sendVisit(){
+   if(document.hidden||Date.now()-lastVisit<45000)return;
+   lastVisit=Date.now();
+   try{
+    const {error}=await cloud.functions.invoke('cecmb-statistics',{body:{action:'visit',browser,page_load:firstVisit}});
+    if(!error)firstVisit=false;
+   }catch{}
+  }
+  void sendVisit();
+  setInterval(sendVisit,60000);
+  document.addEventListener('visibilitychange',sendVisit);
+ }
+}
+
+installAdminStatistics();
