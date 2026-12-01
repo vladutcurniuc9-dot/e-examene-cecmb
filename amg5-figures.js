@@ -500,7 +500,7 @@ function installCmbPodium(){
 
 installCmbPodium();
 function installAdminStatistics(){
- const title='Date statistice';
+ const title='Statisticile platformei';
  const number=value=>Number(value||0).toLocaleString('ro-RO');
  const localDate=value=>value?new Intl.DateTimeFormat('ro-RO',{
   dateStyle:'short',timeStyle:'short',timeZone:'Europe/Chisinau',
@@ -551,12 +551,13 @@ function installAdminStatistics(){
   lock();
   if(!U||U.guest)return;
   const account=U;
-  view(`<h1>${title}</h1><form class="glass" id="statistics-password-form">
-   <label for="statistics-password">Parola pentru statistici</label>
+  const heading=studyText(title,'Статистика платформы');
+  view(`<h1>${heading}</h1><form class="glass" id="statistics-password-form">
+   <label for="statistics-password">${studyText('Introdu parola pentru statistici','Введите пароль для доступа к статистике')}</label>
    <input id="statistics-password" type="password" autocomplete="off" required maxlength="128">
-   <button class="pill" type="submit">Deschide statisticile</button>
+   <button class="pill" type="submit">${studyText('Deschide statisticile','Открыть статистику')}</button>
    <p class="err" id="statistics-password-error" role="status">${esc(message)}</p>
-   </form>${backSetup}`,title);
+   </form>${actionButton(studyText('← Setări','← Настройки'),'settings')}`,heading);
   const form=$('#statistics-password-form');
   form.onsubmit=async event=>{
    event.preventDefault();
@@ -578,14 +579,14 @@ function installAdminStatistics(){
    }finally{button.disabled=false;}
   };
  }
- function showActivation(hint=''){
+ function showActivation(){
   if(!activation||!U||U.guest)return;
   lock();
   const account=U;
   view(`<h1>Activează datele statistice</h1><div class="glass">
    <p>Confirmă accesul pentru contul cu care ești conectat.</p>
    <button class="pill" id="statistics-confirm">Activează accesul</button>
-   <p class="err" id="statistics-activation-error" role="status">${esc(hint)}</p></div>${backSetup}`,title);
+   <p class="err" id="statistics-activation-error" role="status"></p></div>${backSetup}`,title);
   const button=$('#statistics-confirm');
   button.onclick=async()=>{
    button.disabled=true;
@@ -613,16 +614,13 @@ function installAdminStatistics(){
  settings=function(...args){
   lock();
   const result=previousSettings(...args);
-  if(!cloud||!U?.year||U.guest)return result;
-  const account=U,main=$('#main');
-  main.insertAdjacentHTML('beforeend','<div id="admin-statistics-settings-slot"></div>');
-  const slot=$('#admin-statistics-settings-slot');
-  api('access').then(permission=>{
-   if(U!==account||!slot.isConnected)return;
-   if(permission.enabled)slot.innerHTML=`<button class="tile" data-admin-statistics="open">
-    <span aria-hidden="true">📊</span> ${title}<small>Trafic și activitate de studiu</small></button>`;
-   else if(permission.pending&&activation)slot.innerHTML=actionButton('Activează datele statistice','activate');
-  }).catch(()=>{});
+  if(!U?.year||U.guest)return result;
+  const main=$('#main'),danger=main.querySelector('.danger-zone');
+  const shortcut=`<button type="button" class="pill gh" data-admin-statistics="open">
+   <span aria-hidden="true">📊</span> ${studyText(title,'Статистика платформы')}
+  </button>`;
+  if(danger)danger.insertAdjacentHTML('beforebegin',shortcut);
+  else main.insertAdjacentHTML('beforeend',shortcut);
   return result;
  };
 
@@ -744,7 +742,6 @@ function installAdminStatistics(){
   if(!button)return;
   switch(button.dataset.adminStatistics){
    case 'open':return showPassword();
-   case 'activate':return showActivation();
    case 'settings':return settings();
    case 'overview':return dashboard('overview');
    case 'students':return dashboard('students');
@@ -767,7 +764,6 @@ function installAdminStatistics(){
  #admin-statistics .stats-hour-chart div{height:136px;position:relative;display:flex;justify-content:center;align-items:flex-end;padding-bottom:1.15rem}
  #admin-statistics .stats-hour-chart i{width:100%;background:#85dcff;border-radius:4px 4px 0 0}
  #admin-statistics .stats-hour-chart small{position:absolute;bottom:0;font-size:.68rem}
- #admin-statistics-settings-slot:not(:empty){margin-top:1rem}
  </style>`);
  maybeActivate();
 
