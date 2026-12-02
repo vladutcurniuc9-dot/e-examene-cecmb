@@ -7,6 +7,7 @@ const webFiles=/\.(?:html|js|css|png|jpe?g|webp|gif|svg|ico|pdf|mp4|webm|webmani
 const runtimeScripts=[
  ['/* E-Examene CECMB: presentation, learning and account integration. */','enhanced.js'],
  ['/* Shared features for every study section; no question banks are added here. */','study-community.js'],
+ ['/* Publication state stays separate from the curriculum: placeholders contain no questions. */','evaluation-plan.js'],
  ['function startCmbIntro(){','cmb-intro.js'],
 ];
 
