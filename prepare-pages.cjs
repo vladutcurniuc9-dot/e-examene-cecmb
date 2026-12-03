@@ -1,6 +1,7 @@
 const fs=require('node:fs');
 const path=require('node:path');
 const {createHash}=require('node:crypto');
+const {examRevisions}=require('./exam-revisions.cjs');
 
 const mediaPattern=/data:(image\/(?:png|jpe?g|webp|gif)|video\/mp4);base64,([a-z0-9+/=]+)/gi;
 const webFiles=/\.(?:html|js|css|png|jpe?g|webp|gif|svg|ico|pdf|mp4|webm|webmanifest|txt|json)$/i;
@@ -46,6 +47,7 @@ function removeLegacyRipple(html){
 function addInfectionsBank(html,filename){
  if(!fs.existsSync(filename))return html;
  const exam=JSON.parse(fs.readFileSync(filename,'utf8'));
+ exam.t='Maladii infecțioase la copii cu Nursing Specific';
  const images=[1,2].flatMap(part=>JSON.parse(fs.readFileSync(filename.replace('.json',`-images-${part}.json`),'utf8')));
  const currentBank='amg5-infections-items';
  const shared=`"am3-infections":{"year":3,"banks":["${currentBank}"]}`;
@@ -55,12 +57,20 @@ function addInfectionsBank(html,filename){
  return html.replace('const AM_ONLY_EXAMS =',`{
    const exam=${json(exam)}, images=${json(images)};
    for(const item of exam.q){if(item.imageIndex!==undefined)item.img=images[item.imageIndex];}
-   EXAMS.push(exam);
+   const retired=EXAMS.findIndex(item=>item.id===${json(currentBank)});
+   if(retired<0)throw Error('Previous infections bank is missing');
+   EXAMS.splice(retired,1,exam);
   }\nconst AM_ONLY_EXAMS =`)
-  .replace(shared,`"am3-infections":{"year":3,"banks":["${currentBank}","${exam.id}"]}`)
+  .replace(shared,`"am3-infections":{"year":3,"banks":["${exam.id}"]}`)
   .replace(plan,(_whole,value)=>{
    const data=JSON.parse(value);
-   for(const id of ['amg5-infections','am3-infections'])data.items.find(row=>row.id===id).banks.push(exam.id);
+   for(const id of ['amg5-infections','am3-infections']){
+    const row=data.items.find(item=>item.id===id);
+    row.banks=[exam.id];
+    row.ro=exam.t;
+    row.releaseGroup='ro:infections';
+    delete row.document;
+   }
    return 'const EVALUATION_PLAN='+json(data)+';';
   });
 }
@@ -83,7 +93,7 @@ function updateHtml(html,runtime){
   return '<style>'+fs.readFileSync(path.join(runtime,'motion.css'),'utf8')+'</style>';
  });
  if(hits.size!==runtimeScripts.length+1)throw Error('Missing runtime sections in the generated study site');
- return removeLegacyRipple(html);
+ return removeLegacyRipple(html).replace('function orlReleaseNotice(){','function orlReleaseNotice(){\n if(!U?.id||U.guest||!U.year)return "";');
 }
 
 function preparePages(source,destination,runtime){
@@ -108,6 +118,7 @@ function preparePages(source,destination,runtime){
    if(entry.isDirectory()&&(!root||['assets','icons'].includes(name))){copy(origin,target);continue;}
    if(!entry.isFile()||(!webFiles.test(name)&&!['_headers','_redirects','_routes.json'].includes(name)))continue;
    if(root&&/^infections-2026(?:-images-[12])?\.json$/.test(name))continue;
+   if(root&&['exam-revisions-baseline.json','maladii-infectioase-copii-amg5-s1.pdf'].includes(name))continue;
    if(root&&name==='_headers'){
     const original=fs.readFileSync(origin,'utf8').trimEnd();
     fs.writeFileSync(target,original+'\n\n/study-media/*\n  Cache-Control: public, max-age=31536000, immutable\n');
@@ -120,6 +131,21 @@ function preparePages(source,destination,runtime){
   }
  }
  copy(source,destination,true);
+ const read=name=>{
+  const filename=path.join(destination,name);
+  if(!fs.existsSync(filename))return '';
+  const content=fs.readFileSync(filename);
+  return name.endsWith('.pdf')?createHash('sha256').update(content).digest('hex'):content.toString('utf8');
+ };
+ const figuresPath=path.join(destination,'amg5-figures.js');
+ const script=read('amg5-figures.js');
+ const notices=/^function collectExamReleases\([\s\S]*?^installExamNotifications\((\[[^\r\n]*\])\);\r?$/m;
+ if(!notices.test(script))throw Error('Could not locate the notification module');
+ const revisions=examRevisions(read('index.html'),read);
+ const baseline=fs.readFileSync(path.join(runtime,'exam-revisions-baseline.json'),'utf8').trim();
+ const notificationModule=fs.readFileSync(path.join(runtime,'exam-notifications.js'),'utf8');
+ fs.writeFileSync(figuresPath,script.replace(notices,(_block,legacy)=>
+  notificationModule+'\ninstallExamNotifications('+legacy+','+JSON.stringify(revisions)+','+baseline+');'));
  const size=fs.statSync(path.join(destination,'index.html')).size;
  if(size>5_000_000)throw Error('Unexpected initial HTML size: '+size);
  console.log('Cloudflare Pages: '+size+' bytes initial HTML, '+saved.size+' separate media files.');
