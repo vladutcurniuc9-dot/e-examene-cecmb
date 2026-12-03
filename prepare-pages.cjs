@@ -43,6 +43,28 @@ function removeLegacyRipple(html){
  return html.replace(/^document\.body\.addEventListener\('pointerdown',e=>\{const b=e\.target\.closest\('\.tile,\.pill,\.opt,\.ico,\.star,\.sbar,\.sr-main,\.sr-pin'\);[^\r\n]*\r?\n/m,'');
 }
 
+function addInfectionsBank(html,filename){
+ if(!fs.existsSync(filename))return html;
+ const exam=JSON.parse(fs.readFileSync(filename,'utf8'));
+ const images=[1,2].flatMap(part=>JSON.parse(fs.readFileSync(filename.replace('.json',`-images-${part}.json`),'utf8')));
+ const currentBank='amg5-infections-items';
+ const shared=`"am3-infections":{"year":3,"banks":["${currentBank}"]}`;
+ const plan=/const EVALUATION_PLAN=(\{[^\r\n]+\});(?=\/\* Publication state)/;
+ if(!html.includes(shared)||!plan.test(html)||!html.includes('const AM_ONLY_EXAMS ='))throw Error('Missing infections exam integration');
+ const json=value=>JSON.stringify(value).replaceAll('<','\\u003c');
+ return html.replace('const AM_ONLY_EXAMS =',`{
+   const exam=${json(exam)}, images=${json(images)};
+   for(const item of exam.q){if(item.imageIndex!==undefined)item.img=images[item.imageIndex];}
+   EXAMS.push(exam);
+  }\nconst AM_ONLY_EXAMS =`)
+  .replace(shared,`"am3-infections":{"year":3,"banks":["${currentBank}","${exam.id}"]}`)
+  .replace(plan,(_whole,value)=>{
+   const data=JSON.parse(value);
+   for(const id of ['amg5-infections','am3-infections'])data.items.find(row=>row.id===id).banks.push(exam.id);
+   return 'const EVALUATION_PLAN='+json(data)+';';
+  });
+}
+
 function updateHtml(html,runtime){
  const hits=new Set();
  html=html.replace(/<script>([\s\S]*?)<\/script>/g,(script,body)=>{
@@ -85,11 +107,13 @@ function preparePages(source,destination,runtime){
    const name=entry.name,origin=path.join(from,name),target=path.join(to,name);
    if(entry.isDirectory()&&(!root||['assets','icons'].includes(name))){copy(origin,target);continue;}
    if(!entry.isFile()||(!webFiles.test(name)&&!['_headers','_redirects','_routes.json'].includes(name)))continue;
+   if(root&&/^infections-2026(?:-images-[12])?\.json$/.test(name))continue;
    if(root&&name==='_headers'){
     const original=fs.readFileSync(origin,'utf8').trimEnd();
     fs.writeFileSync(target,original+'\n\n/study-media/*\n  Cache-Control: public, max-age=31536000, immutable\n');
    }else if(root&&name==='index.html'){
-    fs.writeFileSync(target,extract(updateHtml(fs.readFileSync(origin,'utf8'),runtime)));
+    const html=addInfectionsBank(fs.readFileSync(origin,'utf8'),path.join(source,'infections-2026.json'));
+    fs.writeFileSync(target,extract(updateHtml(html,runtime)));
    }else if(/\.js$/i.test(name)){
     fs.writeFileSync(target,extract(fs.readFileSync(origin,'utf8')));
    }else fs.copyFileSync(origin,target);

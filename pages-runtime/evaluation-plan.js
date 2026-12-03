@@ -107,7 +107,8 @@ examMenu=function(ex,note=''){
  const row=EVALUATION_PLAN.items.find(x=>x.program===(U.program||'AMG')&&x.banks.includes(ex.id));
  const heading=$('#main .glass');
  if(row&&heading){
-  heading.insertAdjacentHTML('beforeend',`<p class="path-note">${evaluationFormat(row)}</p><p>${studyText('Materiale de pregătire pentru proba la calculator','Материалы для подготовки к компьютерной части')}</p>${evaluationScope(row)}${evaluationCoverage(row)}${row.document?evaluationDocumentLinks(row.document):''}`);
+  const pdf=row.document&&ex.id!=='amg5-infections-2026'?evaluationDocumentLinks(row.document):'';
+  heading.insertAdjacentHTML('beforeend',`<p class="path-note">${evaluationFormat(row)}</p><p>${studyText('Materiale de pregătire pentru proba la calculator','Материалы для подготовки к компьютерной части')}</p>${evaluationScope(row)}${evaluationCoverage(row)}${pdf}`);
   heading.insertAdjacentHTML('afterend',evaluationNursingDocuments(row,ex.id));
  }
 };
