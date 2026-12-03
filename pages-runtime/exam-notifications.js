@@ -19,7 +19,7 @@ function collectExamReleases(plan,banks,specials){
   if(russian||row.language==='ru'&&availableBank)add({...row,ru:russian?.ru||row.ru},'ru');
  }
  for(const bank of banks.AMG){
-  if((bank.q?.length||bank.id==='anatomie-imagini')&&!linked.AMG.has(bank.id)){
+  if(!bank.retiredAMG&&(bank.q?.length||bank.id==='anatomie-imagini')&&!linked.AMG.has(bank.id)){
    add({id:'existing-'+bank.id,program:'AMG',year:bank.y,semester:bank.s,ro:bank.t,
     publishedOn:bank.publishedOn},'ro');
   }
@@ -79,7 +79,7 @@ function installExamNotifications(legacyIds,revisions={},baseline={}){
  const copy={
   region:()=>localized('Notificări','Уведомления'),
   published:()=>localized('Materiale noi de pregătire','Новые материалы для подготовки'),
-  edited:()=>localized('Examen actualizat','Экзамен обновлён'),
+  edited:()=>localized('A fost adăugată o versiune mai nouă a examenului','Добавлена новая версия экзамена'),
   read:()=>localized('Marchează ca citită','Отметить как прочитанное'),
   markAll:()=>localized('Marchează toate ca citite','Отметить все как прочитанные'),
   remove:()=>localized('Șterge','Удалить'),

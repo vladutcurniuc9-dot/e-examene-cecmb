@@ -2,7 +2,7 @@
 function evaluationRows(program,year,semester=1){
  const planned=semester===1?EVALUATION_PLAN.items.filter(x=>x.program===program&&x.year===year):[];
  const linked=new Set(planned.flatMap(x=>x.banks));
- const extra=program==='AMG'?EXAMS.filter(ex=>ex.y===year&&ex.s===semester&&!linked.has(ex.id)).map(ex=>({id:'existing-'+ex.id,program,year,category:'existing',format:'unspecified',ro:ex.t,ru:ex.id==='anatomie-imagini'?'Анатомия — практическая часть':ex.id==='anatomie-teorie'?'Анатомия — теоретическая часть':ex.t,banks:[ex.id]})):[];
+ const extra=program==='AMG'?EXAMS.filter(ex=>ex.y===year&&ex.s===semester&&!ex.retiredAMG&&!linked.has(ex.id)).map(ex=>({id:'existing-'+ex.id,program,year,category:'existing',format:'unspecified',ro:ex.t,ru:ex.id==='anatomie-imagini'?'Анатомия — практическая часть':ex.id==='anatomie-teorie'?'Анатомия — теоретическая часть':ex.t,banks:[ex.id]})):[];
  const written=program==='AMG'&&year===2&&semester===1&&typeof pharmaMenu==='function'&&!studyRussian()
   ?[{id:'amg2-pharmacology',program,year,category:'exam',format:'written',ro:'Farmacologie',banks:[]}]
   :[];
@@ -31,6 +31,7 @@ const nursingGeneralDocuments=[
 ];
 function evaluationNursingDocuments(row,bank=''){
  if(row?.id!=='amg2-nursing'||studyRussian())return '';
+ if(row.document)return bank?'':`<section class="glass"><h2>Material PDF</h2><p>${esc(row.document.title)}</p>${evaluationDocumentLinks(row.document)}</section>`;
  const documents=bank?nursingGeneralDocuments.filter(pdf=>pdf.bank===bank):nursingGeneralDocuments;
  if(!documents.length)return '';
  return `<section class="glass" aria-labelledby="nursing-documents-heading"><h2 id="nursing-documents-heading">Materiale PDF</h2>${documents.map(pdf=>{

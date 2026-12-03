@@ -5,20 +5,21 @@ function examRevisions(html,read){
  const scripts=[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(match=>match[1]);
  const core=scripts.find(script=>script.includes('const ANATOMY_EXAM_ID'));
  const plan=scripts.find(script=>script.startsWith('const EVALUATION_PLAN='));
- const catalog=vm.runInNewContext(core.slice(0,core.indexOf('const $=s=>'))+'\n;({EXAMS,AM_EXAMS,ANATOMY_IMAGES})');
+ const catalog=vm.runInNewContext(core.slice(0,core.indexOf('const $=s=>'))+'\n;({EXAMS,AM_EXAMS,ANATOMY_IMAGES,nursingMedia:typeof NURSING_UPDATED_MEDIA==="undefined"?{}:NURSING_UPDATED_MEDIA})');
  const rows=JSON.parse(plan.slice('const EVALUATION_PLAN='.length,plan.indexOf(';/* Publication'))).items;
  const hash=(...parts)=>createHash('sha256').update(JSON.stringify(parts)).digest('hex').slice(0,20);
  const scriptData=(name,end)=>scripts.find(script=>script.startsWith('const '+name+'='))?.split(end)[0];
  const sharedFiles=['amg5-figures.js','igiena-figuri.js','bacteriologie-figuri.js'];
  const figureUrls=new Map();
+ for(const [id,url] of Object.entries(catalog.nursingMedia))figureUrls.set(id,url);
  for(const file of sharedFiles){
   const source=read(file)||'';
   const map=/^window\.\w+=(\{[^\r\n]+\});/.exec(source);
   if(map)for(const [id,url] of Object.entries(JSON.parse(map[1])))figureUrls.set(id,url);
  }
  const studyBank=exam=>hash(exam.t,exam.q,exam.id==='anatomie-imagini'?catalog.ANATOMY_IMAGES:null,
-  exam.id==='nursing-general-practica'?scriptData('NURSING_ASSETS','function nursingImage'):null,
-  exam.q?.flatMap(item=>item.pdfFigures||[]).map(id=>figureUrls.get(id)));
+  exam.id==='nursing-general-practica'?scriptData('NURSING_ASSETS','function nursingImage')?.split('function updatedNursingFigure')[0]:null,
+  exam.q?.flatMap(item=>[...(item.pdfFigures||[]),...(exam.id==='amg2-nursing-updated'?(item.optionImages||[]).map(option=>option.file):[])]).map(id=>figureUrls.get(id)));
  const bankHashes=new Map([...catalog.EXAMS,...catalog.AM_EXAMS].map(exam=>[exam.id,studyBank(exam)]));
  const area={AMG:catalog.EXAMS,AM:catalog.AM_EXAMS};
  const known={
@@ -38,7 +39,7 @@ function examRevisions(html,read){
  revisions['ro:AMG:2:1:amg2-pharmacology']=known['amg2-pharmacology'];
  revisions['ru:AMG:4:1:amg4-romanian']=bankHashes.get('romana');
  for(const bank of catalog.EXAMS){
-  if(!rows.some(row=>row.program==='AMG'&&row.banks.includes(bank.id)))revisions[`ro:AMG:${bank.y}:${bank.s}:existing-${bank.id}`]=bankHashes.get(bank.id);
+  if(!bank.retiredAMG&&!rows.some(row=>row.program==='AMG'&&row.banks.includes(bank.id)))revisions[`ro:AMG:${bank.y}:${bank.s}:existing-${bank.id}`]=bankHashes.get(bank.id);
  }
  const ru=scriptData('ANATOMY_RU_QUESTIONS','const anatomyRuTitles');
  if(ru){

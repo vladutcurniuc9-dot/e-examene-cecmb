@@ -9,6 +9,7 @@ const runtimeScripts=[
  ['/* E-Examene CECMB: presentation, learning and account integration. */','enhanced.js'],
  ['/* Shared features for every study section; no question banks are added here. */','study-community.js'],
  ['/* Publication state stays separate from the curriculum: placeholders contain no questions. */','evaluation-plan.js'],
+ ['/* Source-linked nursing illustrations. Keep original option indices through shuffling. */','nursing-general.js'],
  ['function startCmbIntro(){','cmb-intro.js'],
 ];
 
@@ -75,6 +76,29 @@ function addInfectionsBank(html,filename){
   });
 }
 
+function addUpdatedNursing(html,source){
+ const filename=path.join(source,'nursing-updated-bank.json');
+ if(!fs.existsSync(filename))return html;
+ const exam=JSON.parse(fs.readFileSync(filename,'utf8'));
+ const media=Object.assign({},...fs.readdirSync(source).filter(name=>/^nursing-updated-media-\d+\.json$/.test(name))
+  .map(name=>JSON.parse(fs.readFileSync(path.join(source,name),'utf8'))));
+ if(!Object.keys(media).length)throw Error('Missing updated nursing figures');
+ const plan=/const EVALUATION_PLAN=(\{[^\r\n]+\});(?=\/\* Publication state)/;
+ const marker='const AM_ONLY_EXAMS =';
+ if(!html.includes(marker)||!plan.test(html))throw Error('Missing nursing exam integration');
+ const json=value=>JSON.stringify(value).replaceAll('<','\\u003c');
+ return html.replace(marker,`const NURSING_UPDATED_MEDIA=${json(media)};
+  for(const bank of EXAMS){if(['nursing-general-teorie','nursing-general-practica'].includes(bank.id))bank.retiredAMG=true;}
+  EXAMS.push(${json(exam)});\n${marker}`)
+  .replace('!russianOnlyBanks.has(ex.id)','!russianOnlyBanks.has(ex.id)&&!ex.retiredAMG')
+  .replace(plan,(_whole,value)=>{
+   const data=JSON.parse(value),row=data.items.find(item=>item.id==='amg2-nursing');
+   row.banks=[exam.id];
+   row.document={title:'Nursing general — versiunea actualizată',file:'nursing-general-versiunea-actualizata.pdf',pages:140};
+   return 'const EVALUATION_PLAN='+json(data)+';';
+  });
+}
+
 function updateHtml(html,runtime){
  const hits=new Set();
  html=html.replace(/<script>([\s\S]*?)<\/script>/g,(script,body)=>{
@@ -100,6 +124,7 @@ function preparePages(source,destination,runtime){
  source=path.resolve(source);destination=path.resolve(destination);
  if(source===destination||source.startsWith(destination+path.sep))throw Error('Build output must be separate from site sources');
  const mediaDirectory=path.join(destination,'study-media');
+ const updatedNursing=fs.existsSync(path.join(source,'nursing-updated-bank.json'));
  fs.mkdirSync(mediaDirectory,{recursive:true});
  const saved=new Set();
  const extract=contents=>contents.replace(mediaPattern,(_,mime,encoded)=>{
@@ -118,19 +143,28 @@ function preparePages(source,destination,runtime){
    if(entry.isDirectory()&&(!root||['assets','icons'].includes(name))){copy(origin,target);continue;}
    if(!entry.isFile()||(!webFiles.test(name)&&!['_headers','_redirects','_routes.json'].includes(name)))continue;
    if(root&&/^infections-2026(?:-images-[12])?\.json$/.test(name))continue;
+   if(root&&/^nursing-updated-(?:bank\.json|media-\d+\.json|source-\d+\.b64)$/.test(name))continue;
+   if(root&&updatedNursing&&['nursing-general-itemi-teoretici.pdf','nursing-general-proba-practica.pdf'].includes(name))continue;
    if(root&&['exam-revisions-baseline.json','maladii-infectioase-copii-amg5-s1.pdf'].includes(name))continue;
    if(root&&name==='_headers'){
     const original=fs.readFileSync(origin,'utf8').trimEnd();
     fs.writeFileSync(target,original+'\n\n/study-media/*\n  Cache-Control: public, max-age=31536000, immutable\n');
    }else if(root&&name==='index.html'){
     const html=addInfectionsBank(fs.readFileSync(origin,'utf8'),path.join(source,'infections-2026.json'));
-    fs.writeFileSync(target,extract(updateHtml(html,runtime)));
+    fs.writeFileSync(target,extract(updateHtml(addUpdatedNursing(html,source),runtime)));
    }else if(/\.js$/i.test(name)){
     fs.writeFileSync(target,extract(fs.readFileSync(origin,'utf8')));
    }else fs.copyFileSync(origin,target);
   }
  }
  copy(source,destination,true);
+ if(updatedNursing){
+  const chunks=fs.readdirSync(source).filter(name=>/^nursing-updated-source-\d+\.b64$/.test(name))
+   .sort((a,b)=>a.localeCompare(b,'en',{numeric:true}));
+  if(!chunks.length)throw Error('Missing updated nursing PDF');
+  fs.writeFileSync(path.join(destination,'nursing-general-versiunea-actualizata.pdf'),Buffer.concat(chunks.map(name=>
+   Buffer.from(fs.readFileSync(path.join(source,name),'ascii'),'base64'))));
+ }
  const read=name=>{
   const filename=path.join(destination,name);
   if(!fs.existsSync(filename))return '';
