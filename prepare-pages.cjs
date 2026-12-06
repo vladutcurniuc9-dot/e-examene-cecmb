@@ -139,12 +139,14 @@ function updateHtml(html,runtime){
   const data=JSON.stringify(JSON.parse(fs.readFileSync(latin,'utf8'))).replaceAll('<','\\u003c');
   html=html.replace('<script>const ANATOMY_RU_QUESTIONS=',`<script>const LATIN_RU_QUESTIONS=${data};</script><script>const ANATOMY_RU_QUESTIONS=`);
  }
+ if(!html.includes('src="./winter-feedback.js"'))html=html.replace('</body>','<script src="./winter-feedback.js" defer></script></body>');
  return removeLegacyRipple(html).replace('function orlReleaseNotice(){','function orlReleaseNotice(){\n if(!U?.id||U.guest||!U.year)return "";');
 }
 
 function preparePages(source,destination,runtime){
  source=path.resolve(source);destination=path.resolve(destination);
  if(source===destination||source.startsWith(destination+path.sep))throw Error('Build output must be separate from site sources');
+ if(!fs.existsSync(path.join(source,'winter-feedback.js')))throw Error('Missing the exam feedback module');
  const mediaDirectory=path.join(destination,'study-media');
  const updatedNursing=fs.existsSync(path.join(source,'nursing-updated-bank.json'));
  fs.mkdirSync(mediaDirectory,{recursive:true});
