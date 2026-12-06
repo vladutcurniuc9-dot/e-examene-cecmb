@@ -6,7 +6,7 @@ function collectExamReleases(plan,banks,specials){
   const id=[language,row.program,row.year,semester,row.id].join(':');
   targets.set(id,{id,rowId:row.id,group:row.releaseGroup||id,program:row.program,year:row.year,
    semester,language,title:language==='ru'?(row.ru||row.ro):(row.releaseTitle||row.ro),publishedOn:publishedOn||row.publishedOn||'',
-   pdf:row.document?.file});
+   pdf:row.document?.file,otherLanguageTitle:row.otherLanguageTitle});
  }
  for(const row of plan){
   if(!linked[row.program])continue;
@@ -16,7 +16,9 @@ function collectExamReleases(plan,banks,specials){
    add(['am2-orl','amg4-orl'].includes(row.id)?{...row,releaseGroup:'ro:orl'}:row,'ro');
   }
   const russian=supported.get('ru:'+row.id);
-  if(russian||row.language==='ru'&&availableBank)add({...row,ru:russian?.ru||row.ru},'ru');
+  if(russian||row.language==='ru'&&availableBank)add({
+   ...row,ru:russian?.ru||row.ru,otherLanguageTitle:russian?.otherLanguageTitle
+  },'ru',russian?.publishedOn);
  }
  for(const bank of banks.AMG){
   if(!bank.retiredAMG&&(bank.q?.length||bank.id==='anatomie-imagini')&&!linked.AMG.has(bank.id)){
@@ -40,7 +42,11 @@ function mergeExamNotices(...states){
 
 function examNotificationSpecials(){
  const matches=Object.entries(anatomyRuTheory).filter(([,theory])=>theory?.questions?.length).map(([year,theory])=>({
-  id:theory.evaluationId||'existing-anatomie-teorie',program:'AMG',year:Number(year),language:'ru',ru:theory.title
+  id:theory.evaluationId||'existing-anatomie-teorie',program:'AMG',year:Number(year),language:'ru',ru:theory.title,
+  ...(theory.evaluationId==='amg3-latin'?{
+   publishedOn:'2026-12-06',
+   otherLanguageTitle:'Limba latină cu terminologie medicală · grupe cu predare în rusă'
+  }:{})
  }));
  if(typeof anatomyRuPlates==='function')matches.push({id:'existing-anatomie-imagini',program:'AMG',year:1,
   language:'ru',ru:'Анатомия — практическая часть'});
@@ -73,12 +79,12 @@ function installExamNotifications(legacyIds,revisions={},baseline={}){
  const currentLanguage=()=>studyRussian()?'ru':'ro';
  const state=()=>P?.examNotices||{};
  const status=item=>Math.max(state()[item.key]||0,...item.previousKeys.map(key=>state()[key]||0));
- const visible=()=>announcements.filter(item=>item.language===currentLanguage()&&status(item)!==2);
+ const visible=()=>announcements.filter(item=>(item.language===currentLanguage()||item.otherLanguageTitle)&&status(item)!==2);
  const scopeLabel=target=>localized(
   `${target.program} · anul ${target.year} · semestrul ${target.semester}`,
   `${target.program} · ${target.year} курс · ${target.semester} семестр`);
  const accessibleTarget=notice=>active()&&notice.targets.find(target=>
-  target.program===(U.program||'AMG')&&target.year===Number(U.year));
+  target.program===(U.program||'AMG')&&target.year===Number(U.year)&&target.language===currentLanguage());
  const copy={
   region:()=>localized('Notificări','Уведомления'),
   published:()=>localized('Materiale noi de pregătire','Новые материалы для подготовки'),
@@ -104,16 +110,17 @@ function installExamNotifications(legacyIds,revisions={},baseline={}){
      ${active()&&unread?`<button class="pill gh" data-exam-notice="read-all">${copy.markAll()}</button>`:''}
      ${list.length?list.map(item=>{
       const target=accessibleTarget(item),read=status(item)===1;
+      const title=item.language===currentLanguage()?item.title:item.otherLanguageTitle;
       const pdf=item.pdf&&item.group==='ro:orl'?
        `<a class="pill gh" href="${evaluationDocumentHref({file:item.pdf})}" target="_blank" rel="noopener noreferrer">${localized('PDF original cu răspunsuri ↗','PDF с ответами ↗')}</a>`:'';
       return `<article class="exam-notice-item" data-notice-id="${esc(item.key)}">
-       <h3>${!read?'<span class="exam-notice-dot" aria-hidden="true"></span>':''}${esc(item.title)}</h3>
+       <h3>${!read?'<span class="exam-notice-dot" aria-hidden="true"></span>':''}${esc(title)}</h3>
        <p>${item.edited?copy.edited():copy.published()} · ${item.targets.map(scopeLabel).join(' / ')}</p>
        <div class="row">
         ${target?`<button class="pill" data-exam-notice="open">${copy.open()}</button>`:''}
-        ${active()&&!read&&!target?`<button class="pill gh" data-exam-notice="read" aria-label="${esc(copy.read()+' · '+item.title)}">${copy.read()}</button>`:''}
+        ${active()&&!read&&!target?`<button class="pill gh" data-exam-notice="read" aria-label="${esc(copy.read()+' · '+title)}">${copy.read()}</button>`:''}
         ${pdf}
-        ${active()?`<button class="pill gh" data-exam-notice="remove" aria-label="${esc(copy.remove()+' · '+item.title)}">${copy.remove()}</button>`:''}
+        ${active()?`<button class="pill gh" data-exam-notice="remove" aria-label="${esc(copy.remove()+' · '+title)}">${copy.remove()}</button>`:''}
        </div>
       </article>`;
      }).join(''):`<p>${copy.empty()}</p>`}
