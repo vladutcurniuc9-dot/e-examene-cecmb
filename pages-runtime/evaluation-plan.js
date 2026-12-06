@@ -15,15 +15,16 @@ function evaluationScope(row){return row.format==='mixed'?`<p class="path-note">
 function evaluationBanks(row){return !studyRussian()&&row.program===(U.program||'AMG')?row.banks.map(exOf).filter(Boolean):[]}
 const evaluationCoverage=row=>row.id==='am1-nursing'?'<p class="path-note">Banca disponibilă acoperă Nursing general. Materialele dedicate părții de Nursing specific sunt în lucru.</p>':'';
 function evaluationDocument(row){
+ if(row.format==='support')return !studyRussian()&&row.program===(U.program||'AMG')?row.document:null;
  return studyHasExams()&&row.program===(U.program||'AMG')?row.document:null;
 }
 function evaluationDocumentHref(pdf){
  const prefix=location.protocol==='file:'&&!location.pathname.includes('/public/')?'./public/':'./';
  return esc(prefix+pdf.file);
 }
-function evaluationDocumentLinks(pdf){
+function evaluationDocumentLinks(pdf,label='Deschide PDF-ul original ↗'){
  const href=evaluationDocumentHref(pdf);
- return `<div class="row"><a class="pill gh" href="${href}" target="_blank" rel="noopener noreferrer">Deschide PDF-ul original ↗</a><a class="pill gh" href="${href}" download>Descarcă PDF-ul</a></div>`;
+ return `<div class="row"><a class="pill gh" href="${href}" target="_blank" rel="noopener noreferrer">${esc(label)}</a><a class="pill gh" href="${href}" download>Descarcă PDF-ul</a></div>`;
 }
 const nursingGeneralDocuments=[
  {bank:'nursing-general-teorie',title:'Itemi teoretici',file:'nursing-general-itemi-teoretici.pdf'},
@@ -53,8 +54,8 @@ function evaluationRussianTheory(row){
 function evaluationStatus(row){if(row.id==='am1-computer'&&typeof calcMenu==='function')return CALCULATOR_AM_QUESTIONS.length+' exerciții interactive';if(typeof orlEvaluation==='function'&&orlEvaluation(row))return ORL_ITEMS.length+' întrebări interactive';if(row.format==='written')return PHARMACOLOGY_TICKETS.length+' de bilete rezolvate';const theory=evaluationRussianTheory(row);if(theory)return theory.questions.length+' вопросов · автоматическая проверка';if(evaluationRussianAnatomy(row))return 'Материалы доступны';return evaluationBanks(row).length||evaluationDocument(row)?studyText('Materiale pentru calculator disponibile','Материалы для компьютерной части доступны'):studyText('În lucru','В разработке')}
 function evaluationTiles(rows,semester=1){return rows.map(row=>{
  const part=evaluationRussianAnatomy(row);
- const detail=row.format==='written'?'Probă orală':part==='theory'?'297 вопросов · автоматическая проверка':part==='plates'?'35 рисунков из документа':evaluationFormat(row);
- return `<button class="tile" data-evaluation="open" data-evaluation-id="${esc(row.id)}" data-evaluation-year="${row.year}" data-evaluation-semester="${semester}"><strong>${esc(evaluationTitle(row))}</strong><small>${detail}</small><small>${evaluationStatus(row)}</small></button>`;
+ const detail=row.format==='support'?'Suport teoretic · PDF':row.format==='written'?'Probă orală':part==='theory'?'297 вопросов · автоматическая проверка':part==='plates'?'35 рисунков из документа':evaluationFormat(row);
+ return `<button class="tile" data-evaluation="open" data-evaluation-id="${esc(row.id)}" data-evaluation-year="${row.year}" data-evaluation-semester="${semester}"><strong>${esc(evaluationTitle(row))}</strong><small>${detail}</small>${row.format==='support'?'':`<small>${evaluationStatus(row)}</small>`}</button>`;
 }).join('')}
 function evaluationYear(year){
  if(!U||!studyYears(U.program).includes(Number(year)))return;
@@ -93,6 +94,10 @@ function evaluationOpen(id,year,semester=1){
   return view(`<h1>${esc(evaluationTitle(row))}</h1>${evaluationScope(row)}<div class="glass"><p>Чтобы начать подготовку, выберите ${row.year} курс в настройках.</p><button class="pill" data-study="choose">Выбрать курс</button></div>${back}`,evaluationTitle(row));
  }
  const pdf=evaluationDocument(row);
+ if(pdf&&row.format==='support'){
+  view(`<h1>${esc(evaluationTitle(row))}</h1><p class="hero-note">${esc(row.program)} · Anul ${year} · Semestrul ${semester}</p><section class="glass"><h2>${esc(pdf.title)}</h2>${evaluationDocumentLinks(pdf,'Deschide PDF-ul ↗')}</section>${back}`,evaluationTitle(row));
+  return;
+ }
  if(pdf&&!banks.length){
   view(`<h1>${esc(evaluationTitle(row))}</h1><p class="hero-note">${evaluationFormat(row)}</p>${evaluationScope(row)}<section class="glass"><h2>${esc(pdf.title)}</h2><p>Ghid de itemi în format PDF · ${pdf.pages} pagini</p>${evaluationDocumentLinks(pdf)}</section>${back}`,evaluationTitle(row));
   return;

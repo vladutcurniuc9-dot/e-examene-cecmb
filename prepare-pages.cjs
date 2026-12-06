@@ -100,6 +100,22 @@ function addUpdatedNursing(html,source){
   });
 }
 
+function addAtiSupport(html,runtime,source){
+ const filename=path.join(runtime,'evaluation-plan','ati.json');
+ const {ro,document,publishedOn,placements}=JSON.parse(fs.readFileSync(filename,'utf8'));
+ if(!fs.existsSync(path.join(source,document.file)))throw Error('Missing ATI study support PDF');
+ const plan=/const EVALUATION_PLAN=(\{[^\r\n]+\});(?=\/\* Publication state)/;
+ if(!plan.test(html))throw Error('Missing evaluation plan for ATI study support');
+ return html.replace(plan,(_match,serialized)=>{
+  const data=JSON.parse(serialized);
+  for(const placement of placements){
+   if(data.items.some(item=>item.id===placement.id))continue;
+   data.items.push({...placement,semester:1,language:'ro',category:'existing',format:'support',banks:[],ro,document,publishedOn});
+  }
+  return 'const EVALUATION_PLAN='+JSON.stringify(data).replaceAll('<','\\u003c')+';';
+ });
+}
+
 function updateHtml(html,runtime){
  const hits=new Set();
  html=html.replace(/<script>([\s\S]*?)<\/script>/g,(script,body)=>{
@@ -157,7 +173,8 @@ function preparePages(source,destination,runtime){
     fs.writeFileSync(target,original+'\n\n/study-media/*\n  Cache-Control: public, max-age=31536000, immutable\n');
    }else if(root&&name==='index.html'){
     const html=addInfectionsBank(fs.readFileSync(origin,'utf8'),path.join(source,'infections-2026.json'));
-    fs.writeFileSync(target,extract(updateHtml(addUpdatedNursing(html,source),runtime)));
+    const updated=addAtiSupport(addUpdatedNursing(html,source),runtime,source);
+    fs.writeFileSync(target,extract(updateHtml(updated,runtime)));
    }else if(/\.js$/i.test(name)){
     fs.writeFileSync(target,extract(fs.readFileSync(origin,'utf8')));
    }else fs.copyFileSync(origin,target);
