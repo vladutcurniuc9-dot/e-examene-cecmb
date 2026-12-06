@@ -359,5 +359,2960 @@
       "Недостаток кислорода в тканях"
     ],
     "a": 0
+  },
+  {
+    "n": 21,
+    "s": "Выберите правильный вариант несогласованного определения :",
+    "t": "single",
+    "o": [
+      "Aqua Menthas",
+      "Aqua Menthae",
+      "Aqua Mentharum"
+    ],
+    "a": 1
+  },
+  {
+    "n": 22,
+    "s": "Выберите правильный вариант несогласованного определения :",
+    "t": "single",
+    "o": [
+      "Fractura clavicularis",
+      "Fractura clavicularum",
+      "Fractura claviculae"
+    ],
+    "a": 2
+  },
+  {
+    "n": 23,
+    "s": "Выберите правильный вариант несогласованного определения :",
+    "t": "single",
+    "o": [
+      "Folium Foerniculis",
+      "Folium Foerniculi",
+      "Folium Foerniculum"
+    ],
+    "a": 1
+  },
+  {
+    "n": 24,
+    "s": "Выберите правильный вариант несогласованного определения :",
+    "t": "single",
+    "o": [
+      "Morbus homo",
+      "Morbus hominem",
+      "Morbus hominis"
+    ],
+    "a": 2
+  },
+  {
+    "n": 25,
+    "s": "Выберите правильный вариант несогласованного определения :",
+    "t": "single",
+    "o": [
+      "Tinctura Canvallaria",
+      "Tinctura Canvallariae",
+      "Tinctura Canvallariam"
+    ],
+    "a": 1
+  },
+  {
+    "n": 26,
+    "s": "Выберите правильный вариант несогласованного определения :",
+    "t": "single",
+    "o": [
+      "Sirupus sacchari",
+      "Sirupus saccharo",
+      "Sirupus saccharis"
+    ],
+    "a": 0
+  },
+  {
+    "n": 27,
+    "s": "Выберите правильный вариант несогласованного определения :",
+    "t": "single",
+    "o": [
+      "Gutta Belladonnae",
+      "Gutta Belladonna",
+      "Gutta Belladonnis"
+    ],
+    "a": 0
+  },
+  {
+    "n": 28,
+    "s": "Выберите правильный вариант несогласованного определения :",
+    "t": "single",
+    "o": [
+      "Amylum Triticum",
+      "Amylum Triticis",
+      "Amylum Tritici"
+    ],
+    "a": 2
+  },
+  {
+    "n": 29,
+    "s": "Выберите правильный вариант несогласованного определения :",
+    "t": "single",
+    "o": [
+      "Thea Tiliam",
+      "Thea Tiliae",
+      "Thea Tilia"
+    ],
+    "a": 1
+  },
+  {
+    "n": 30,
+    "s": "Выберите правильный вариант несогласованного определения :",
+    "t": "single",
+    "o": [
+      "Folium Urticae",
+      "Folium Urticis",
+      "Folium Urtica"
+    ],
+    "a": 0
+  },
+  {
+    "n": 31,
+    "s": "Выберите правильный вариант несогласованного определения :",
+    "t": "single",
+    "o": [
+      "Cavum nasum",
+      "Cavum naso",
+      "Cavum nasi"
+    ],
+    "a": 2
+  },
+  {
+    "n": 32,
+    "s": "Выберите правильный вариант несогласованного определения :",
+    "t": "single",
+    "o": [
+      "Aqua Rosa",
+      "Aqua Rosam",
+      "Aqua Rosae"
+    ],
+    "a": 2
+  },
+  {
+    "n": 33,
+    "s": "Выберите правильный вариант несогласованного определения :",
+    "t": "single",
+    "o": [
+      "Planta Oryzae",
+      "Planta Oryza",
+      "Planta Oryzam"
+    ],
+    "a": 0
+  },
+  {
+    "n": 34,
+    "s": "Выберите правильный вариант несогласованного определения",
+    "t": "single",
+    "o": [
+      "Bulbus oculo",
+      "Bulbus oculus",
+      "Bulbus oculi"
+    ],
+    "a": 2
+  },
+  {
+    "n": 35,
+    "s": "Выберите правильный вариант несогласованного определения :",
+    "t": "single",
+    "o": [
+      "Oleum Olivae",
+      "Oleum Olivarum",
+      "Oleum Oliva"
+    ],
+    "a": 1
+  },
+  {
+    "n": 36,
+    "s": "Выберите правильный вариант несогласованного определения :",
+    "t": "single",
+    "o": [
+      "Decoctum Chamomilla",
+      "Decoctum Chamomillis",
+      "Decoctum Chamomillae"
+    ],
+    "a": 2
+  },
+  {
+    "n": 37,
+    "s": "Выберите правильный вариант несогласованного определения :",
+    "t": "single",
+    "o": [
+      "Infusum Hyperici",
+      "Infusum Hypericis",
+      "Infusum Hypericum"
+    ],
+    "a": 0
+  },
+  {
+    "n": 38,
+    "s": "Выберите правильный вариант несогласованного определения :",
+    "t": "single",
+    "o": [
+      "Herba Farfaram",
+      "Herba Farfaro",
+      "Herba Farfarae"
+    ],
+    "a": 2
+  },
+  {
+    "n": 39,
+    "s": "Выберите правильный вариант несогласованного определения :",
+    "t": "single",
+    "o": [
+      "Aqua Amygdala",
+      "Aqua Amygdalarum",
+      "Aqua Amygdalis"
+    ],
+    "a": 1
+  },
+  {
+    "n": 40,
+    "s": "Выберите правильный вариант несогласованного определения :",
+    "t": "single",
+    "o": [
+      "Tinctura Valerianae",
+      "Tinctura Valeriana",
+      "Tinctura Valerianam"
+    ],
+    "a": 0
+  },
+  {
+    "n": 41,
+    "s": "Выберите правильно единственное число повелительного наклонения :",
+    "t": "single",
+    "o": [
+      "amo",
+      "amare",
+      "ama"
+    ],
+    "a": 2
+  },
+  {
+    "n": 42,
+    "s": "Выберите правильно единственное число повелительного наклонения :",
+    "t": "single",
+    "o": [
+      "addére",
+      "adde",
+      "additе"
+    ],
+    "a": 1
+  },
+  {
+    "n": 43,
+    "s": "Выберите правильно единственное число повелительного наклонения :",
+    "t": "single",
+    "o": [
+      "miscere",
+      "misce",
+      "misceat"
+    ],
+    "a": 1
+  },
+  {
+    "n": 44,
+    "s": "Выберите правильно единственное число повелительного наклонения :",
+    "t": "single",
+    "o": [
+      "sterilisetur",
+      "sterilisare",
+      "sterilisa"
+    ],
+    "a": 2
+  },
+  {
+    "n": 45,
+    "s": "Выберите правильно единственное число повелительного наклонения :",
+    "t": "single",
+    "o": [
+      "recipére",
+      "recipe",
+      "recipitur"
+    ],
+    "a": 1
+  },
+  {
+    "n": 46,
+    "s": "Выберите правильно единственное число повелительного наклонения :",
+    "t": "single",
+    "o": [
+      "infunde",
+      "infundite",
+      "infundére"
+    ],
+    "a": 0
+  },
+  {
+    "n": 47,
+    "s": "Выберите правильно единственное число повелительного наклонения :",
+    "t": "single",
+    "o": [
+      "cura",
+      "curare",
+      "curant"
+    ],
+    "a": 0
+  },
+  {
+    "n": 48,
+    "s": "Выберите правильно единственное число повелительного наклонения :",
+    "t": "single",
+    "o": [
+      "solve",
+      "solvit",
+      "solvére"
+    ],
+    "a": 0
+  },
+  {
+    "n": 49,
+    "s": "Выберите правильно единственное число повелительного наклонения :",
+    "t": "single",
+    "o": [
+      "senti",
+      "sentitur",
+      "sentire"
+    ],
+    "a": 0
+  },
+  {
+    "n": 50,
+    "s": "Выберите правильно единственное число повелительного наклонения :",
+    "t": "single",
+    "o": [
+      "auscultare",
+      "ausculta",
+      "auscultatur"
+    ],
+    "a": 1
+  },
+  {
+    "n": 51,
+    "s": "Выберите правильно единственное число повелительного наклонения :",
+    "t": "single",
+    "o": [
+      "docete",
+      "docere",
+      "doce"
+    ],
+    "a": 2
+  },
+  {
+    "n": 52,
+    "s": "Выберите правильно единственное число повелительного наклонения:",
+    "t": "single",
+    "o": [
+      "solvére",
+      "solve",
+      "solvatur"
+    ],
+    "a": 1
+  },
+  {
+    "n": 53,
+    "s": "Выберите правильно единственное число повелительного наклонения:",
+    "t": "single",
+    "o": [
+      "fini",
+      "finit",
+      "finire"
+    ],
+    "a": 0
+  },
+  {
+    "n": 54,
+    "s": "Выберите правильно единственное число повелительного наклонения :",
+    "t": "single",
+    "o": [
+      "sterilisa",
+      "sterilisat",
+      "sterilisare"
+    ],
+    "a": 0
+  },
+  {
+    "n": 55,
+    "s": "Выберите правильно единственное число\nповелительного наклонения :",
+    "t": "single",
+    "o": [
+      "sanat",
+      "sana",
+      "sanare"
+    ],
+    "a": 1
+  },
+  {
+    "n": 56,
+    "s": "Выберите правильно единственное число повелительного наклонения :",
+    "t": "single",
+    "o": [
+      "conspergere",
+      "consperge",
+      "conspergo"
+    ],
+    "a": 1
+  },
+  {
+    "n": 57,
+    "s": "Выберите правильно единственное число повелительного наклонения :",
+    "t": "single",
+    "o": [
+      "filtrare",
+      "filtra",
+      "filtrat"
+    ],
+    "a": 1
+  },
+  {
+    "n": 58,
+    "s": "Выберите правильно единственное число повелительного наклонения :",
+    "t": "single",
+    "o": [
+      "infundére",
+      "infunde",
+      "infundo"
+    ],
+    "a": 1
+  },
+  {
+    "n": 59,
+    "s": "Выберите правильно единственное число повелительного наклонения :",
+    "t": "single",
+    "o": [
+      "coque",
+      "coquo",
+      "coquére"
+    ],
+    "a": 0
+  },
+  {
+    "n": 60,
+    "s": "Выберите правильно единственное число повелительного наклонения :",
+    "t": "single",
+    "o": [
+      "absorbere",
+      "absorbent",
+      "absorbe"
+    ],
+    "a": 2
+  },
+  {
+    "n": 61,
+    "s": "Выберите правильно единственное число повелительного наклонения:",
+    "t": "single",
+    "o": [
+      "praescribe",
+      "praescribent",
+      "praescribere"
+    ],
+    "a": 0
+  },
+  {
+    "n": 62,
+    "s": "Выберите правильно единственное число повелительного наклонения :",
+    "t": "single",
+    "o": [
+      "applicat",
+      "applicare",
+      "applica"
+    ],
+    "a": 2
+  },
+  {
+    "n": 63,
+    "s": "Выберите правильно единственное число повелительного наклонения :",
+    "t": "single",
+    "o": [
+      "agito",
+      "agita",
+      "agitare"
+    ],
+    "a": 1
+  },
+  {
+    "n": 64,
+    "s": "Выберите правильно единственное число повелительного наклонения :",
+    "t": "single",
+    "o": [
+      "forma",
+      "formare",
+      "formo"
+    ],
+    "a": 0
+  },
+  {
+    "n": 65,
+    "s": "Выберите правильно единственное число повелительного наклонения :",
+    "t": "single",
+    "o": [
+      "monstra",
+      "monstrat",
+      "monstrare"
+    ],
+    "a": 0
+  },
+  {
+    "n": 66,
+    "s": "Выберите правильно единственное число повелительного наклонения:",
+    "t": "single",
+    "o": [
+      "misceat",
+      "miscere",
+      "misce"
+    ],
+    "a": 2
+  },
+  {
+    "n": 67,
+    "s": "Выберите правильно единственное число повелительного наклонения:",
+    "t": "single",
+    "o": [
+      "solve",
+      "solvére",
+      "solvit"
+    ],
+    "a": 0
+  },
+  {
+    "n": 68,
+    "s": "Выберите правильно единственное число повелительного наклонения :",
+    "t": "single",
+    "o": [
+      "tege",
+      "tegére",
+      "tego"
+    ],
+    "a": 0
+  },
+  {
+    "n": 69,
+    "s": "Выберите правильно единственное число повелительного наклонения:",
+    "t": "single",
+    "o": [
+      "revaccinat",
+      "revaccina",
+      "revaccinare"
+    ],
+    "a": 1
+  },
+  {
+    "n": 70,
+    "s": "Выберите правильно единственное число повелительного наклонения :",
+    "t": "single",
+    "o": [
+      "signant",
+      "signa",
+      "signare"
+    ],
+    "a": 1
+  },
+  {
+    "n": 71,
+    "s": "Определите имена существительные женского рода:",
+    "t": "multi",
+    "o": [
+      "acetum,i",
+      "emulsum,i",
+      "os,oris",
+      "pasta,ae",
+      "mixtura,ae",
+      "humerus,i"
+    ],
+    "a": [
+      3,
+      4
+    ]
+  },
+  {
+    "n": 72,
+    "s": "Определите имена существительные среднего рода:",
+    "t": "multi",
+    "o": [
+      "forma,ae",
+      "cavum,i",
+      "Betula,ae",
+      "anatomia,ae",
+      "lobus,i",
+      "Aurum,i"
+    ],
+    "a": [
+      1,
+      5
+    ]
+  },
+  {
+    "n": 73,
+    "s": "Определите имена существительные женского рода:",
+    "t": "multi",
+    "o": [
+      "dysenteria,ae",
+      "cranium,ii",
+      "uterus,i",
+      "uterus,i",
+      "infusum,is",
+      "bradycardia,ae"
+    ],
+    "a": [
+      0,
+      5
+    ]
+  },
+  {
+    "n": 74,
+    "s": "Определите имена существительные среднего рода:",
+    "t": "multi",
+    "o": [
+      "aorta,ae",
+      "morbus,i",
+      "ovarium,i",
+      "forma,ae",
+      "Ferrum, i"
+    ],
+    "a": [
+      2,
+      4
+    ]
+  },
+  {
+    "n": 75,
+    "s": "Определите имена существительные женского рода:",
+    "t": "multi",
+    "o": [
+      "musculus,i",
+      "oculus,i",
+      "medicus,i",
+      "liber,bri",
+      "natura,ae",
+      "arteria,ae"
+    ],
+    "a": [
+      4,
+      5
+    ]
+  },
+  {
+    "n": 76,
+    "s": "Определите имена существительные среднего рода:",
+    "t": "multi",
+    "o": [
+      "medicus,i",
+      "scapula,ae",
+      "infusum,i",
+      "fractura,ae",
+      "cancer,cri",
+      "Magnium,i"
+    ],
+    "a": [
+      2,
+      5
+    ]
+  },
+  {
+    "n": 77,
+    "s": "Определите имена существительные мужского рода:",
+    "t": "multi",
+    "o": [
+      "anaemia,ae",
+      "Acacia,ae",
+      "corona,ae",
+      "numerus,i",
+      "nasus,i"
+    ],
+    "a": [
+      3,
+      4
+    ]
+  },
+  {
+    "n": 78,
+    "s": "Определите имена существительные среднего рода:",
+    "t": "multi",
+    "o": [
+      "vaccinum,i",
+      "Analginum,i",
+      "mixtura,ae",
+      "vena,ae",
+      "norma,ae",
+      "numerus,i"
+    ],
+    "a": [
+      0,
+      1
+    ]
+  },
+  {
+    "n": 79,
+    "s": "Определите имена существительные среднего рода:",
+    "t": "multi",
+    "o": [
+      "patria,ae",
+      "Phosphorus,i",
+      "Sulfur,uris",
+      "Valeriana,ae",
+      "Calcium,i",
+      "forma,ae"
+    ],
+    "a": [
+      2,
+      4
+    ]
+  },
+  {
+    "n": 80,
+    "s": "Определите имена существительные женского рода:",
+    "t": "multi",
+    "o": [
+      "infusum,i",
+      "intestinum,i",
+      "digitus,i",
+      "clavicula,ae",
+      "Tetanus,i",
+      "herba,ae"
+    ],
+    "a": [
+      3,
+      5
+    ]
+  },
+  {
+    "n": 81,
+    "s": "Определите имена существительные среднего рода:",
+    "t": "multi",
+    "o": [
+      "Farfara,ae",
+      "fibula,ae",
+      "Urtica,ae",
+      "fractura,ae",
+      "oleum,i",
+      "Iodum,i"
+    ],
+    "a": [
+      4,
+      5
+    ]
+  },
+  {
+    "n": 82,
+    "s": "Определите имена существительные мужского рода:",
+    "t": "multi",
+    "o": [
+      "liber,bri",
+      "sirupus,i",
+      "vertebra,ae",
+      "femina,ae",
+      "retina,ae",
+      "aqua,ae"
+    ],
+    "a": [
+      0,
+      1
+    ]
+  },
+  {
+    "n": 83,
+    "s": "Определите имена существительные среднего рода:",
+    "t": "multi",
+    "o": [
+      "Kalium,ii",
+      "aorta,ae",
+      "tetanus,i",
+      "Tanacetum,i",
+      "bulbus,i",
+      "tinctura,ae"
+    ],
+    "a": [
+      0,
+      3
+    ]
+  },
+  {
+    "n": 84,
+    "s": "Определите имена существительные женского рода:",
+    "t": "multi",
+    "o": [
+      "Amygdala,ae",
+      "Linum,i",
+      "morbus,i",
+      "cranium,ii",
+      "Sulfur,uris",
+      "retina,ae"
+    ],
+    "a": [
+      0,
+      5
+    ]
+  },
+  {
+    "n": 85,
+    "s": "Определите имена существительные мужского рода:",
+    "t": "multi",
+    "o": [
+      "extractum,i",
+      "succus,i",
+      "tinctura,ae",
+      "Butyrum,i",
+      "botulismus,i",
+      "labium,ii"
+    ],
+    "a": [
+      1,
+      4
+    ]
+  },
+  {
+    "n": 86,
+    "s": "Определите имена существительные женского рода:",
+    "t": "multi",
+    "o": [
+      "humerus,i",
+      "tabuletta,ae",
+      "oryza,ae",
+      "saccharum,i",
+      "spiritus,i",
+      "textus,us"
+    ],
+    "a": [
+      1,
+      2
+    ]
+  },
+  {
+    "n": 87,
+    "s": "Определите имена существительные женского рода:",
+    "t": "multi",
+    "o": [
+      "cancer,cri",
+      "iodum,i",
+      "oleum,i",
+      "salvia,ae",
+      "oculus,i",
+      "femina,ae"
+    ],
+    "a": [
+      3,
+      5
+    ]
+  },
+  {
+    "n": 88,
+    "s": "Определите имена существительные женского рода:",
+    "t": "multi",
+    "o": [
+      "herba,ae",
+      "vena,ae",
+      "extractum,i",
+      "magister,tri",
+      "c)morbus,i",
+      "dorsum,i"
+    ],
+    "a": [
+      0,
+      1
+    ]
+  },
+  {
+    "n": 89,
+    "s": "Определите имена существительные женского рода:",
+    "t": "multi",
+    "o": [
+      "angulus,i",
+      "charta,ae",
+      "sternum,i",
+      "decoctum,i",
+      "Zincum,i",
+      "aqua,ae"
+    ],
+    "a": [
+      1,
+      5
+    ]
+  },
+  {
+    "n": 90,
+    "s": "Определите имена существительные женского рода:",
+    "t": "multi",
+    "o": [
+      "allergia,ae",
+      "nervus,i",
+      "dorsum,i",
+      "oculus,i",
+      "lingua,ae",
+      "Glucosum,i"
+    ],
+    "a": [
+      0,
+      4
+    ]
+  },
+  {
+    "n": 91,
+    "s": "Укажите III спряжение глаголов:",
+    "t": "multi",
+    "o": [
+      "nutrire",
+      "recipére",
+      "amare",
+      "scribére",
+      "ardere",
+      "agitare"
+    ],
+    "a": [
+      1,
+      3
+    ]
+  },
+  {
+    "n": 92,
+    "s": "Укажите III спряжение глаголов:",
+    "t": "multi",
+    "o": [
+      "possedare",
+      "laborare",
+      "prevenire",
+      "infundére",
+      "addére",
+      "nocere"
+    ],
+    "a": [
+      3,
+      4
+    ]
+  },
+  {
+    "n": 93,
+    "s": "Укажите III спряжение глаголов:",
+    "t": "multi",
+    "o": [
+      "laudare",
+      "terére",
+      "repetére",
+      "inventire",
+      "habitare",
+      "audire"
+    ],
+    "a": [
+      1,
+      2
+    ]
+  },
+  {
+    "n": 94,
+    "s": "Укажите III спряжение глаголов:",
+    "t": "multi",
+    "o": [
+      "formare",
+      "miscere",
+      "addére",
+      "supportare",
+      "amare",
+      "recipére"
+    ],
+    "a": [
+      2,
+      5
+    ]
+  },
+  {
+    "n": 95,
+    "s": "Укажите I спряжение глаголов:",
+    "t": "multi",
+    "o": [
+      "sentire",
+      "signare",
+      "miscere",
+      "sterilisare",
+      "coquére",
+      "conspergére"
+    ],
+    "a": [
+      1,
+      3
+    ]
+  },
+  {
+    "n": 96,
+    "s": "Укажите III спряжение глаголов:",
+    "t": "multi",
+    "o": [
+      "videre",
+      "sanare",
+      "devidére",
+      "sperare",
+      "infundére",
+      "docere"
+    ],
+    "a": [
+      2,
+      4
+    ]
+  },
+  {
+    "n": 97,
+    "s": "Укажите I спряжение глаголов:",
+    "t": "multi",
+    "o": [
+      "videre",
+      "repetére",
+      "filtrare",
+      "signare",
+      "praeparare",
+      "recipére"
+    ],
+    "a": [
+      2,
+      3,
+      4
+    ]
+  },
+  {
+    "n": 98,
+    "s": "Укажите III спряжение глаголов:",
+    "t": "multi",
+    "o": [
+      "terére",
+      "palpare",
+      "recipére",
+      "habere",
+      "videre",
+      "deliberare"
+    ],
+    "a": [
+      0,
+      2
+    ]
+  },
+  {
+    "n": 99,
+    "s": "Укажите IV спряжение глаголов:",
+    "t": "multi",
+    "o": [
+      "devidére",
+      "sanare",
+      "sentire",
+      "colare",
+      "recipére",
+      "finire"
+    ],
+    "a": [
+      2,
+      5
+    ]
+  },
+  {
+    "n": 100,
+    "s": "Укажите IV спряжение глаголов:",
+    "t": "multi",
+    "o": [
+      "colare",
+      "devidére",
+      "sentire",
+      "finire",
+      "recipére",
+      "sanare"
+    ],
+    "a": [
+      2,
+      3
+    ]
+  },
+  {
+    "n": 101,
+    "s": "Укажите IV спряжение глаголов:",
+    "t": "multi",
+    "o": [
+      "repetére",
+      "nutrire",
+      "scire",
+      "amare",
+      "solvére",
+      "laborare"
+    ],
+    "a": [
+      1,
+      2
+    ]
+  },
+  {
+    "n": 102,
+    "s": "Укажите I спряжение глаголов:",
+    "t": "multi",
+    "o": [
+      "festinare",
+      "sentire",
+      "formare",
+      "solvére",
+      "infundére",
+      "audire"
+    ],
+    "a": [
+      0,
+      2
+    ]
+  },
+  {
+    "n": 103,
+    "s": "Укажите I спряжение глаголов:",
+    "t": "multi",
+    "o": [
+      "colare",
+      "agitare",
+      "valere",
+      "legére",
+      "crudire",
+      "impedire"
+    ],
+    "a": [
+      0,
+      1
+    ]
+  },
+  {
+    "n": 104,
+    "s": "Укажите IV спряжение глаголов:",
+    "t": "multi",
+    "o": [
+      "scire",
+      "finire",
+      "docere",
+      "vocare",
+      "repetére",
+      "spirare"
+    ],
+    "a": [
+      0,
+      1
+    ]
+  },
+  {
+    "n": 105,
+    "s": "Укажите IV спряжение глаголов:",
+    "t": "multi",
+    "o": [
+      "videre",
+      "diluére",
+      "nutrire",
+      "ponére",
+      "erundire",
+      "studere"
+    ],
+    "a": [
+      2,
+      4
+    ]
+  },
+  {
+    "n": 106,
+    "s": "Укажите IV спряжение глаголов:",
+    "t": "multi",
+    "o": [
+      "sentire",
+      "venire",
+      "formare",
+      "recipére",
+      "discére",
+      "colare"
+    ],
+    "a": [
+      0,
+      1
+    ]
+  },
+  {
+    "n": 107,
+    "s": "Укажите IV спряжение глаголов:",
+    "t": "multi",
+    "o": [
+      "valere",
+      "sumére",
+      "scire",
+      "audire",
+      "amare",
+      "obtinére"
+    ],
+    "a": [
+      2,
+      3
+    ]
+  },
+  {
+    "n": 108,
+    "s": "Укажите I спряжение глаголов:",
+    "t": "multi",
+    "o": [
+      "formare",
+      "signare",
+      "obtinére",
+      "confindére",
+      "sentire",
+      "finire"
+    ],
+    "a": [
+      0,
+      1
+    ]
+  },
+  {
+    "n": 109,
+    "s": "Укажите IV спряжение глаголов:",
+    "t": "multi",
+    "o": [
+      "valere",
+      "sentire",
+      "scire",
+      "conspergére",
+      "devidére",
+      "videre"
+    ],
+    "a": [
+      1,
+      2
+    ]
+  },
+  {
+    "n": 110,
+    "s": "Укажите II спряжение глаголов:",
+    "t": "multi",
+    "o": [
+      "colare",
+      "ponére",
+      "habere",
+      "servare",
+      "miscere",
+      "concidére"
+    ],
+    "a": [
+      2,
+      4
+    ]
+  },
+  {
+    "n": 111,
+    "s": "Укажите II спряжение глаголов:",
+    "t": "multi",
+    "o": [
+      "salvare",
+      "legére",
+      "videre",
+      "scribére",
+      "studere",
+      "conspergére"
+    ],
+    "a": [
+      2,
+      4
+    ]
+  },
+  {
+    "n": 112,
+    "s": "Укажите II спряжение глаголов:",
+    "t": "multi",
+    "o": [
+      "miscere",
+      "impedire",
+      "sumére",
+      "audire",
+      "valere",
+      "scire"
+    ],
+    "a": [
+      0,
+      4
+    ]
+  },
+  {
+    "n": 113,
+    "s": "Укажите II спряжение глаголов:",
+    "t": "multi",
+    "o": [
+      "nutrire",
+      "laborare",
+      "habere",
+      "finire",
+      "videre",
+      "erundire"
+    ],
+    "a": [
+      2,
+      4
+    ]
+  },
+  {
+    "n": 114,
+    "s": "Укажите II спряжение глаголов:",
+    "t": "multi",
+    "o": [
+      "calmare",
+      "habere",
+      "videre",
+      "vivére",
+      "dormire",
+      "provenire"
+    ],
+    "a": [
+      1,
+      2
+    ]
+  },
+  {
+    "n": 115,
+    "s": "Согласуйте существительные с прилагательными:",
+    "t": "match",
+    "l": [
+      "Oculus,i,m",
+      "Decoctum,i,n",
+      "Tinctura,ae,f",
+      "Solutio,onis,f"
+    ],
+    "o": [
+      "spiritousa",
+      "dexter",
+      "amara",
+      "flavum"
+    ],
+    "a": [
+      1,
+      3,
+      2,
+      0
+    ]
+  },
+  {
+    "n": 116,
+    "s": "Согласуйте существительные с прилагательными:",
+    "t": "match",
+    "l": [
+      "Pars,tis,f",
+      "musculus,i,m",
+      "morbus,i,m",
+      "Semen,inis,n"
+    ],
+    "o": [
+      "dulce",
+      "Aequalis",
+      "rectus",
+      "gravis"
+    ],
+    "a": [
+      1,
+      2,
+      3,
+      0
+    ]
+  },
+  {
+    "n": 117,
+    "s": "Согласуйте существительные с прилагательными:",
+    "t": "match",
+    "l": [
+      "vena,ae,f",
+      "extractum,i,n",
+      "vertebra,ae,f",
+      "morbus,i,m"
+    ],
+    "o": [
+      "fluidum",
+      "thoracica",
+      "chronicus",
+      "cava"
+    ],
+    "a": [
+      3,
+      0,
+      1,
+      2
+    ]
+  },
+  {
+    "n": 118,
+    "s": "Согласуйте существительные с прилагательными:",
+    "t": "match",
+    "l": [
+      "vena,ae,f",
+      "nervus,i,m",
+      "incisura,ae,f",
+      "acidum,in,n"
+    ],
+    "o": [
+      "citricum",
+      "cardiaca",
+      "saphena",
+      "vagus"
+    ],
+    "a": [
+      2,
+      3,
+      1,
+      0
+    ]
+  },
+  {
+    "n": 119,
+    "s": "Согласуйте существительные с прилагательными:",
+    "t": "match",
+    "l": [
+      "vitra,ae,f",
+      "ganglia,ae,f",
+      "oleum,i,n",
+      "musculus,i,m"
+    ],
+    "o": [
+      "nigra",
+      "camphoratum",
+      "longus",
+      "thoracica"
+    ],
+    "a": [
+      0,
+      3,
+      1,
+      2
+    ]
+  },
+  {
+    "n": 120,
+    "s": "Согласуйте существительные с прилагательными:",
+    "t": "match",
+    "l": [
+      "extractum,i,n",
+      "saccharum,i,n",
+      "infusum,i,n",
+      "aqua,ae,f"
+    ],
+    "o": [
+      "destillata",
+      "compositum",
+      "spissum",
+      "album"
+    ],
+    "a": [
+      2,
+      3,
+      1,
+      0
+    ]
+  },
+  {
+    "n": 121,
+    "s": "Согласуйте существительные с прилагательными:",
+    "t": "match",
+    "l": [
+      "musculus,i,m",
+      "tubuletta,ae,f",
+      "mentha,ae,f",
+      "carbo,onis,m"
+    ],
+    "o": [
+      "profundus",
+      "activatus",
+      "piperita",
+      "alba"
+    ],
+    "a": [
+      0,
+      3,
+      2,
+      1
+    ]
+  },
+  {
+    "n": 122,
+    "s": "Согласуйте существительные с прилагательными:",
+    "t": "match",
+    "l": [
+      "vena,ae,f",
+      "oculus,i,m",
+      "flos,oris,m",
+      "extractum,i,n"
+    ],
+    "o": [
+      "spissum",
+      "porta",
+      "ruber",
+      "sinister"
+    ],
+    "a": [
+      1,
+      3,
+      2,
+      0
+    ]
+  },
+  {
+    "n": 123,
+    "s": "Согласуйте существительные с прилагательными:",
+    "t": "match",
+    "l": [
+      "bacca,ae,f",
+      "remedium,ii,n",
+      "succus,i,m",
+      "oculus,i,m"
+    ],
+    "o": [
+      "sinister",
+      "amarum",
+      "rubra",
+      "albus"
+    ],
+    "a": [
+      2,
+      1,
+      3,
+      0
+    ]
+  },
+  {
+    "n": 124,
+    "s": "Согласуйте существительные с прилагательными:",
+    "t": "match",
+    "l": [
+      "unguentum,i,n",
+      "codeinum, i,n",
+      "auris,is,f",
+      "homo,inis,m"
+    ],
+    "o": [
+      "purum",
+      "externa",
+      "sanus",
+      "flavum"
+    ],
+    "a": [
+      3,
+      0,
+      1,
+      2
+    ]
+  },
+  {
+    "n": 125,
+    "s": "Согласуйте существительные с прилагательными:",
+    "t": "match",
+    "l": [
+      "Charta,ae,f",
+      "Streptocidum,i,n",
+      "Solutio,onis,f",
+      "Capsula,ae,f"
+    ],
+    "o": [
+      "album",
+      "cerata",
+      "gelatinosa",
+      "oleosa"
+    ],
+    "a": [
+      1,
+      0,
+      3,
+      2
+    ]
+  },
+  {
+    "n": 126,
+    "s": "Согласуйте существительные с прилагательными:",
+    "t": "match",
+    "l": [
+      "Decoctum,i,n",
+      "Tinctura,ae,f",
+      "Parafinum,i,n",
+      "Scapula,ae,f"
+    ],
+    "o": [
+      "rubrum",
+      "amara",
+      "liquidum",
+      "dextra"
+    ],
+    "a": [
+      0,
+      1,
+      2,
+      3
+    ]
+  },
+  {
+    "n": 127,
+    "s": "Согласуйте существительные с прилагательными:",
+    "t": "match",
+    "l": [
+      "Herba,ae,f",
+      "Semen,i,n",
+      "Solutio,onis,f",
+      "Cancer,cri,m"
+    ],
+    "o": [
+      "concentrata",
+      "dulce",
+      "viridis",
+      "malignus"
+    ],
+    "a": [
+      2,
+      1,
+      0,
+      3
+    ]
+  },
+  {
+    "n": 128,
+    "s": "Согласуйте существительные с прилагательными:",
+    "t": "match",
+    "l": [
+      "Tinctura,ae,f",
+      "Sulfur,oris,n",
+      "Humerus,i,m",
+      "Remedium,ii,n"
+    ],
+    "o": [
+      "depuratum",
+      "sinister",
+      "compositum",
+      "amara"
+    ],
+    "a": [
+      3,
+      0,
+      1,
+      2
+    ]
+  },
+  {
+    "n": 129,
+    "s": "Согласуйте существительные с прилагательными:",
+    "t": "match",
+    "l": [
+      "Ferrum,i,n",
+      "Tabuletta,ae,f",
+      "Vena,ae,f",
+      "Aqua,ae,f"
+    ],
+    "o": [
+      "destillata",
+      "porta",
+      "reductum",
+      "alba"
+    ],
+    "a": [
+      2,
+      3,
+      1,
+      0
+    ]
+  },
+  {
+    "n": 130,
+    "s": "Согласуйте существительные с прилагательными:",
+    "t": "match",
+    "l": [
+      "Pilula,ae,f",
+      "Decoctum,i,n",
+      "Vaccinum,i,n",
+      "Haemoglobinum,i,n"
+    ],
+    "o": [
+      "siccum",
+      "oblongata",
+      "bonum",
+      "amarum"
+    ],
+    "a": [
+      1,
+      3,
+      2,
+      0
+    ]
+  },
+  {
+    "n": 131,
+    "s": "Согласуйте существительные с прилагательными:",
+    "t": "match",
+    "l": [
+      "Folium,ii,n",
+      "Carbo,onis,m",
+      "Tabuletta,ae,f",
+      "Tetraciclynum,i,n"
+    ],
+    "o": [
+      "viride",
+      "amara",
+      "flavum",
+      "activatus"
+    ],
+    "a": [
+      0,
+      3,
+      1,
+      2
+    ]
+  },
+  {
+    "n": 132,
+    "s": "Согласуйте существительные с прилагательными:",
+    "t": "match",
+    "l": [
+      "Solutio,onis,f",
+      "Extractum,i,n",
+      "Aqua,ae,f",
+      "Auris,is,f"
+    ],
+    "o": [
+      "fluidum",
+      "interna",
+      "destillata",
+      "oleosa"
+    ],
+    "a": [
+      3,
+      0,
+      2,
+      1
+    ]
+  },
+  {
+    "n": 133,
+    "s": "Согласуйте существительные с прилагательными:",
+    "t": "match",
+    "l": [
+      "Morbus,i,m",
+      "Vena,ae,f",
+      "Incisura,ae,f",
+      "Rosa,ae,f"
+    ],
+    "o": [
+      "rubra",
+      "cardiaca",
+      "cava",
+      "acutus"
+    ],
+    "a": [
+      3,
+      2,
+      1,
+      0
+    ]
+  },
+  {
+    "n": 134,
+    "s": "Согласуйте существительные с прилагательными:",
+    "t": "match",
+    "l": [
+      "Acidum,i,n",
+      "Medicamentum,i,n",
+      "Vena,ae,f",
+      "Carbo,onis,m"
+    ],
+    "o": [
+      "saphena",
+      "citricum",
+      "amarum",
+      "activatus"
+    ],
+    "a": [
+      1,
+      2,
+      0,
+      3
+    ]
+  },
+  {
+    "n": 135,
+    "s": "Согласуйте существительные с прилагательными:",
+    "t": "match",
+    "l": [
+      "Solutio,onis,f",
+      "Vaccinum,i,n",
+      "Dosis,is,f",
+      "Medicamentum,i,n"
+    ],
+    "o": [
+      "toxica",
+      "antirabicum",
+      "bonum",
+      "isotonica"
+    ],
+    "a": [
+      3,
+      1,
+      0,
+      2
+    ]
+  },
+  {
+    "n": 136,
+    "s": "Согласуйте существительные с прилагательными:",
+    "t": "match",
+    "l": [
+      "Aqua,ae,f",
+      "Tinctura,ae,f",
+      "Infusum,i,n",
+      "Follium,i,n"
+    ],
+    "o": [
+      "rubrum",
+      "destillata",
+      "amara",
+      "viride"
+    ],
+    "a": [
+      1,
+      2,
+      0,
+      3
+    ]
+  },
+  {
+    "n": 137,
+    "s": "Согласуйте существительные с прилагательными:",
+    "t": "match",
+    "l": [
+      "musculus,i,m",
+      "arteria,ae,f",
+      "palatum,i,n",
+      "Ligamentum,i,n"
+    ],
+    "o": [
+      "transversa",
+      "flavum",
+      "transversus",
+      "durum"
+    ],
+    "a": [
+      2,
+      0,
+      3,
+      1
+    ]
+  },
+  {
+    "n": 138,
+    "s": "Согласуйте существительные с прилагательными",
+    "t": "match",
+    "l": [
+      "nervus,i,m",
+      "capsula,ae,f",
+      "nodus,i,m",
+      "memrana,ae,f"
+    ],
+    "o": [
+      "profundus",
+      "gelatinosa",
+      "mucosa",
+      "lymphaticus"
+    ],
+    "a": [
+      0,
+      1,
+      3,
+      2
+    ]
+  },
+  {
+    "n": 139,
+    "s": "Согласуйте существительные с прилагательными:",
+    "t": "match",
+    "l": [
+      "Oculus,i,m",
+      "Solutio,onis,f",
+      "ligamentum,i,n",
+      "Musculus,i,m"
+    ],
+    "o": [
+      "oleosa",
+      "latum",
+      "longus",
+      "dexter"
+    ],
+    "a": [
+      3,
+      0,
+      1,
+      2
+    ]
+  },
+  {
+    "n": 140,
+    "s": "Согласуйте существительные с прилагательными:",
+    "t": "match",
+    "l": [
+      "Extractum,i,n",
+      "Morbus,i,m",
+      "Tabuletta,ae,f",
+      "Processus,us,m"
+    ],
+    "o": [
+      "alba",
+      "siccum",
+      "acutus",
+      "transversus"
+    ],
+    "a": [
+      1,
+      2,
+      0,
+      3
+    ]
+  },
+  {
+    "n": 141,
+    "s": "Согласуйте существительные с прилагательными:",
+    "t": "match",
+    "l": [
+      "Extractum,i,n",
+      "Clavicula,ae,f",
+      "Glandula,ae,f",
+      "Morbus,i,m"
+    ],
+    "o": [
+      "fluidum",
+      "sinistra",
+      "chronicus",
+      "thyroidea"
+    ],
+    "a": [
+      0,
+      1,
+      3,
+      2
+    ]
+  },
+  {
+    "n": 142,
+    "s": "Согласуйте существительные с прилагательными:",
+    "t": "match",
+    "l": [
+      "Clavicula,ae,f",
+      "Saccharum,i,n",
+      "Sulfur,uris,n",
+      "Medicus,i,m"
+    ],
+    "o": [
+      "album",
+      "depuratum",
+      "dextra",
+      "bonus"
+    ],
+    "a": [
+      2,
+      0,
+      1,
+      3
+    ]
+  },
+  {
+    "n": 143,
+    "s": "Согласуйте существительные с прилагательными:",
+    "t": "match",
+    "l": [
+      "Vena,ae,f",
+      "Vasa,ae,f",
+      "Os,ossis,n",
+      "Ren,is,m"
+    ],
+    "o": [
+      "parva",
+      "lymphatica",
+      "dexter",
+      "frontale"
+    ],
+    "a": [
+      0,
+      1,
+      3,
+      2
+    ]
+  },
+  {
+    "n": 144,
+    "s": "Согласуйте существительные с прилагательными:",
+    "t": "match",
+    "l": [
+      "Ventriculus,i,m",
+      "Extractum,i,n",
+      "Oleum,i,n",
+      "Vesica,ae,f"
+    ],
+    "o": [
+      "urinaria",
+      "fluidum",
+      "camphoratum",
+      "dexter"
+    ],
+    "a": [
+      3,
+      1,
+      2,
+      0
+    ]
+  },
+  {
+    "n": 145,
+    "s": "Согласуйте существительные с прилагательными:",
+    "t": "match",
+    "l": [
+      "Medicamentum,i,n",
+      "Aqua,ae,f",
+      "Humerus,i,m",
+      "Solutio,onis,f"
+    ],
+    "o": [
+      "dexter",
+      "oleosa",
+      "amara",
+      "compositum"
+    ],
+    "a": [
+      3,
+      2,
+      0,
+      1
+    ]
+  },
+  {
+    "n": 146,
+    "s": "Вставьте необходимое по смыслу слово:\n[1]____________________Aloes fluidum in ampullis.",
+    "t": "single",
+    "o": [
+      "tinctura",
+      "extractum",
+      "infusum"
+    ],
+    "a": 1
+  },
+  {
+    "n": 147,
+    "s": "Вставьте необходимое по смыслу слово:\n[1]_________________ praecepitatum.",
+    "t": "single",
+    "o": [
+      "sulfur",
+      "succus",
+      "fructus"
+    ],
+    "a": 0
+  },
+  {
+    "n": 148,
+    "s": "Вставьте необходимое по смыслу слово:\n[1]___________________purum.",
+    "t": "single",
+    "o": [
+      "codeinum",
+      "articulatio",
+      "vena"
+    ],
+    "a": 0
+  },
+  {
+    "n": 149,
+    "s": "Вставьте необходимое по смыслу слово:\n[1]___________________vertebralis",
+    "t": "single",
+    "o": [
+      "remedium",
+      "solutio",
+      "columna"
+    ],
+    "a": 2
+  },
+  {
+    "n": 150,
+    "s": "Вставьте необходимое по смыслу слово:\n[1]________________simplex.",
+    "t": "single",
+    "o": [
+      "remedium",
+      "vena",
+      "arteria"
+    ],
+    "a": 0
+  },
+  {
+    "n": 151,
+    "s": "Вставьте необходимое по смыслу слово:\n[1]__________________ brevis.",
+    "t": "single",
+    "o": [
+      "musculus",
+      "oculus",
+      "digitus"
+    ],
+    "a": 0
+  },
+  {
+    "n": 152,
+    "s": "Вставьте необходимое по смыслу слово:\n[1]_____________ nervorum.",
+    "t": "single",
+    "o": [
+      "systema",
+      "costa",
+      "aqua"
+    ],
+    "a": 0
+  },
+  {
+    "n": 153,
+    "s": "Вставьте необходимое по смыслу слово:\n[1]_____________________vini.",
+    "t": "single",
+    "o": [
+      "clavicula",
+      "spiritus",
+      "tinctura"
+    ],
+    "a": 1
+  },
+  {
+    "n": 154,
+    "s": "Вставьте необходимое по смыслу слово:\n[1]__________________ peroxydum .",
+    "t": "single",
+    "o": [
+      "hydrogenii",
+      "Calcii",
+      "Natrii"
+    ],
+    "a": 0
+  },
+  {
+    "n": 155,
+    "s": "Вставьте необходимое по смыслу слово:\n[1]__________________peroxydum.",
+    "t": "single",
+    "o": [
+      "Hydrogenii",
+      "Natrii",
+      "Calcii"
+    ],
+    "a": 0
+  },
+  {
+    "n": 156,
+    "s": "Вставьте необходимое по смыслу слово:\n[1]______________________ concentrata.",
+    "t": "single",
+    "o": [
+      "linimentum",
+      "unguentum",
+      "solutio"
+    ],
+    "a": 2
+  },
+  {
+    "n": 157,
+    "s": "Вставьте необходимое по смыслу слово:\n[1]_______________ ascorbinicum",
+    "t": "single",
+    "o": [
+      "Zincum",
+      "Oxydum",
+      "Acidum"
+    ],
+    "a": 2
+  },
+  {
+    "n": 158,
+    "s": "Вставьте необходимое по смыслу слово:\n[1]__________________activatus",
+    "t": "single",
+    "o": [
+      "Carbo",
+      "decoctum",
+      "tabuletta"
+    ],
+    "a": 0
+  },
+  {
+    "n": 159,
+    "s": "Вставьте необходимое по смыслу слово:\n[1]______________________ nigra .",
+    "t": "single",
+    "o": [
+      "clavicula",
+      "musculus",
+      "tabuletta"
+    ],
+    "a": 2
+  },
+  {
+    "n": 160,
+    "s": "Вставьте необходимое по смыслу слово:\n[1]_________________ Natrii chloridi isotonica .",
+    "t": "single",
+    "o": [
+      "vertebra",
+      "costa",
+      "solutio"
+    ],
+    "a": 2
+  },
+  {
+    "n": 161,
+    "s": "Вставьте необходимое по смыслу слово:\n[1]_________________ Valerianae .",
+    "t": "single",
+    "o": [
+      "tinctura",
+      "solutio",
+      "vinum"
+    ],
+    "a": 0
+  },
+  {
+    "n": 162,
+    "s": "Вставьте необходимое по смыслу слово:\n[1]_____________________ nasi",
+    "t": "single",
+    "o": [
+      "cartilago",
+      "tinctura",
+      "vertebra"
+    ],
+    "a": 0
+  },
+  {
+    "n": 163,
+    "s": "Вставьте необходимое по смыслу слово:\n[1]_______________ toxica.",
+    "t": "single",
+    "o": [
+      "dosis",
+      "vena",
+      "extractum"
+    ],
+    "a": 0
+  },
+  {
+    "n": 164,
+    "s": "Вставьте необходимое по смыслу слово:\n[1]____________________ dextra.",
+    "t": "single",
+    "o": [
+      "clavicula",
+      "spiritus",
+      "solutio"
+    ],
+    "a": 0
+  },
+  {
+    "n": 165,
+    "s": "Вставьте необходимое по смыслу слово:\n[1]__________________ endocrinae .",
+    "t": "single",
+    "o": [
+      "glandulae",
+      "musculi",
+      "lingua"
+    ],
+    "a": 0
+  },
+  {
+    "n": 166,
+    "s": "Вставьте необходимое по смыслу слово:\n[1]_______________ Urticae fluidum.",
+    "t": "single",
+    "o": [
+      "vena",
+      "extractum",
+      "costa"
+    ],
+    "a": 1
+  },
+  {
+    "n": 167,
+    "s": "Вставьте необходимое по смыслу слово:\n[1]_________________masculina.",
+    "t": "single",
+    "o": [
+      "musculus",
+      "vezica",
+      "uretra"
+    ],
+    "a": 2
+  },
+  {
+    "n": 168,
+    "s": "Вставьте необходимое по смыслу слово:\n[1]__________________destillata .",
+    "t": "single",
+    "o": [
+      "saccharum",
+      "tinctura",
+      "aqua"
+    ],
+    "a": 2
+  },
+  {
+    "n": 169,
+    "s": "Вставьте необходимое по смыслу слово:\n[1]__________________colli longus.",
+    "t": "single",
+    "o": [
+      "musculus",
+      "nervus",
+      "variola"
+    ],
+    "a": 0
+  },
+  {
+    "n": 170,
+    "s": "Вставьте необходимое по смыслу слово:\n[1]_______________ Sennae compositum.",
+    "t": "single",
+    "o": [
+      "oleum",
+      "infusum",
+      "folium"
+    ],
+    "a": 1
+  },
+  {
+    "n": 171,
+    "s": "Вставьте необходимое по смыслу слово:\n[1]________________camphoratum in ampullis.",
+    "t": "single",
+    "o": [
+      "tabuletta",
+      "oleum",
+      "vitra"
+    ],
+    "a": 1
+  },
+  {
+    "n": 172,
+    "s": "Вставьте необходимое по смыслу слово:\n[1]________________obliqui et recti.",
+    "t": "single",
+    "o": [
+      "aorta",
+      "musculi",
+      "cancer"
+    ],
+    "a": 1
+  },
+  {
+    "n": 173,
+    "s": "Вставьте необходимое по смыслу слово:\n[1]__________________coronaria dextra.",
+    "t": "single",
+    "o": [
+      "nervus",
+      "fractura",
+      "arteria"
+    ],
+    "a": 2
+  },
+  {
+    "n": 174,
+    "s": "Вставьте необходимое по смыслу слово:\n[1]_________________ humeri sinistri.",
+    "t": "single",
+    "o": [
+      "nervus",
+      "morbus",
+      "fractura"
+    ],
+    "a": 2
+  },
+  {
+    "n": 175,
+    "s": "Вставьте необходимое по смыслу слово:\n[1]________________cerebri media.",
+    "t": "single",
+    "o": [
+      "vena",
+      "arteria",
+      "decoctum"
+    ],
+    "a": 1
+  },
+  {
+    "n": 176,
+    "s": "Вставьте необходимое по смыслу слово:\n[1]____________________ Leonuri fluidum.",
+    "t": "single",
+    "o": [
+      "extractum",
+      "tabuletta",
+      "acidum"
+    ],
+    "a": 0
+  },
+  {
+    "n": 177,
+    "s": "Вставьте необходимое по смыслу слово:\n[1]______________Amygdalarum amarum.",
+    "t": "single",
+    "o": [
+      "duodenum",
+      "aqua",
+      "herba"
+    ],
+    "a": 1
+  },
+  {
+    "n": 178,
+    "s": "Вставьте необходимое по смыслу слово:\n[1]__________________Acidi acetylsalicylici 0,25.",
+    "t": "single",
+    "o": [
+      "aorta",
+      "infusum",
+      "tabuletta"
+    ],
+    "a": 2
+  },
+  {
+    "n": 179,
+    "s": "Вставьте необходимое по смыслу слово:\n[1]______________________Menthae piperitae.",
+    "t": "single",
+    "o": [
+      "tabuletta",
+      "tinctura",
+      "extractum"
+    ],
+    "a": 1
+  },
+  {
+    "n": 180,
+    "s": "Вставьте необходимое по смыслу слово:\n[1]_________________ nervorum.",
+    "t": "single",
+    "o": [
+      "morbus",
+      "musculi",
+      "ractura"
+    ],
+    "a": 0
+  },
+  {
+    "n": 181,
+    "s": "Напишите правильно рецептурные формулы:\nRp Tincturae Valerianae\nTincturae Menthae ana 10,0\n[1] ______\n[2] ______ câte 20-30 de picături în timpul durerii",
+    "t": "text",
+    "o": [],
+    "a": [
+      [
+        "Misce Da"
+      ],
+      [
+        "Signa"
+      ]
+    ]
+  },
+  {
+    "n": 182,
+    "s": "Напишите правильно рецептурные формулы:\nRp Tincturae Herbae Leonuri 15,0\n[1] ______\n[2] ______ câte o lingura de masă de 3 ori pe zi",
+    "t": "text",
+    "o": [],
+    "a": [
+      [
+        "Da"
+      ],
+      [
+        "Signa"
+      ]
+    ]
+  },
+  {
+    "n": 183,
+    "s": "Напишите правильно рецептурные формулы:\nRp Decocti Corticis Quercus ex 6,0 -200\nOleii Menthae guttas 3\n[1] ______\n[2] ______ pentru inhalare.",
+    "t": "text",
+    "o": [],
+    "a": [
+      [
+        "Misce Da"
+      ],
+      [
+        "Signa"
+      ]
+    ]
+  },
+  {
+    "n": 184,
+    "s": "Напишите правильно рецептурные формулы:\nRp Succi Plantaginis 200,0\n[1] ______\n[2] ______ câte o lingură de masă de 3 ori pe zi în timpul tusei.",
+    "t": "text",
+    "o": [],
+    "a": [
+      [
+        "Da"
+      ],
+      [
+        "Signa"
+      ]
+    ]
+  },
+  {
+    "n": 185,
+    "s": "Напишите правильно рецептурные формулы:\nRp Infusi herbae Chamomillae 10,0 /200\n[1] ______\n[2] ______ de băut ca ceaiul.",
+    "t": "text",
+    "o": [],
+    "a": [
+      [
+        "Da"
+      ],
+      [
+        "Signa"
+      ]
+    ]
+  },
+  {
+    "n": 186,
+    "s": "Напишите правильно рецептурные формулы:\nRp Paracetamoli 0,5\n[1] ______\n[2] ______ câte o tabletă de 3 ori pe zi",
+    "t": "text",
+    "o": [],
+    "a": [
+      [
+        "Da tales doses nr.10 in tabulettis"
+      ],
+      [
+        "Signa"
+      ]
+    ]
+  },
+  {
+    "n": 187,
+    "s": "Напишите правильно рецептурные формулы:\nRp Carbonis Activati 0,5\n[1] ______\n[2] ______ câte o tabletă la 10 kg din greutate.",
+    "t": "text",
+    "o": [],
+    "a": [
+      [
+        "Da tales doses nr.10 in tabulettis"
+      ],
+      [
+        "Signa"
+      ]
+    ]
+  },
+  {
+    "n": 188,
+    "s": "Напишите правильно рецептурные формулы:\nRp Unguenti Tetracyclini 10,0\n[1] ______\n[2] ______ unguent oftalmic",
+    "t": "text",
+    "o": [],
+    "a": [
+      [
+        "Da"
+      ],
+      [
+        "Signa"
+      ]
+    ]
+  },
+  {
+    "n": 189,
+    "s": "Напишите правильно рецептурные формулы:\nRp Linimenti Synthomycini 5%-50,0\n[1] ______\n[2] ______ pentru tratarea plăgilor",
+    "t": "text",
+    "o": [],
+    "a": [
+      [
+        "Da"
+      ],
+      [
+        "Signa"
+      ]
+    ]
+  },
+  {
+    "n": 190,
+    "s": "Напишите правильно рецептурные формулы:\nRp Olei Terebinthini 20,0\n[1] ______\n[2] ______ pentru frecțiuni",
+    "t": "text",
+    "o": [],
+    "a": [
+      [
+        "Da"
+      ],
+      [
+        "Signa"
+      ]
+    ]
+  },
+  {
+    "n": 191,
+    "s": "Напишите правильно рецептурные формулы:\nRp Tincturae Crataegi 15,0\nTincturae Valerianae 10,0\n[1] ______\n[2] ______ picături cardiatice",
+    "t": "text",
+    "o": [],
+    "a": [
+      [
+        "Misce Da"
+      ],
+      [
+        "Signa"
+      ]
+    ]
+  },
+  {
+    "n": 192,
+    "s": "Напишите правильно рецептурные формулы:\nRp Analgini 0,5\n[1] ______\n[2] ______ câte o tableta de 3 ori pe zi",
+    "t": "text",
+    "o": [],
+    "a": [
+      [
+        "Da tales doses nr.10 in tabulettis"
+      ],
+      [
+        "Signa"
+      ]
+    ]
+  },
+  {
+    "n": 193,
+    "s": "Напишите правильно рецептурные формулы:\nRp Nitroglycerini 0,5 mg\n[1] ______\n[2] ______ sublingval în caz de criză",
+    "t": "text",
+    "o": [],
+    "a": [
+      [
+        "Da tales doses nr.10 in tabulettis"
+      ],
+      [
+        "Signa"
+      ]
+    ]
+  },
+  {
+    "n": 194,
+    "s": "Напишите правильно рецептурные формулы:\nRp Solutionis Hydrogenii peroxydi dilutae 100,0\n[1] ______\n[2] ______ pentru prelucrarea rănilor",
+    "t": "text",
+    "o": [],
+    "a": [
+      [
+        "Da"
+      ],
+      [
+        "Signa"
+      ]
+    ]
+  },
+  {
+    "n": 195,
+    "s": "Напишите правильно рецептурные формулы\nRp Infusi stigmatum Maydis 10,0/200,0.\n[1] ______\n[2] ______ de băut ca ceaiul",
+    "t": "text",
+    "o": [],
+    "a": [
+      [
+        "Da"
+      ],
+      [
+        "Signa"
+      ]
+    ]
+  },
+  {
+    "n": 196,
+    "s": "Напишите правильно рецептурные формулы:\nRp Nalgesini 220 mg\n[1] ______\n[2] ______ câte o tableta în timpul durerii.",
+    "t": "text",
+    "o": [],
+    "a": [
+      [
+        "Da tales doses nr.10 in tabulettis"
+      ],
+      [
+        "Signa"
+      ]
+    ]
+  },
+  {
+    "n": 197,
+    "s": "Напишите правильно рецептурные формулы:\nRp Nurofeni 0,5 mg.\n[1] ______\n[2] ______ câte o tabletă în timpul durerii",
+    "t": "text",
+    "o": [],
+    "a": [
+      [
+        "Da tales doses nr.10 in tabulettis"
+      ],
+      [
+        "Signa"
+      ]
+    ]
+  },
+  {
+    "n": 198,
+    "s": "Напишите правильно рецептурные формулы:\nRp Fasconali 0,25 mg\n[1] ______\n[2] ______ în timpul durerii",
+    "t": "text",
+    "o": [],
+    "a": [
+      [
+        "Da tales doses nr.10 in tabulettis"
+      ],
+      [
+        "Signa"
+      ]
+    ]
+  },
+  {
+    "n": 199,
+    "s": "Напишите правильно рецептурные формулы:\nRp NO-SPA 40,0\n[1] ______\n[2] ______ în caz de dureri renale",
+    "t": "text",
+    "o": [],
+    "a": [
+      [
+        "Da tales doses nr.10 in tabulettis"
+      ],
+      [
+        "Signa"
+      ]
+    ]
+  },
+  {
+    "n": 200,
+    "s": "Напишите правильно рецептурные формулы:\nRp Tincturae Valerianae\nTincturae Convallariae ana 10,0\n[1] ______\n[2] ______ câte 25-30 picături în timpul durerii de inimă.",
+    "t": "text",
+    "o": [],
+    "a": [
+      [
+        "Misce Da"
+      ],
+      [
+        "Signa"
+      ]
+    ]
+  },
+  {
+    "n": 201,
+    "s": "Напишите правильно рецептурные формулы:\nRp Olei Hippophaes 30,0.\n[1] ______\n[2] ______ câte o lingură de ceai de 2 ori pe zi ,înainte de masă cu o oră",
+    "t": "text",
+    "o": [],
+    "a": [
+      [
+        "Da"
+      ],
+      [
+        "Signa"
+      ]
+    ]
+  },
+  {
+    "n": 202,
+    "s": "Напишите правильно рецептурные формулы:\nRp Infusi Foliorum Salviae 10,0 /200.\n[1] ______\n[2] ______ pentru clătire",
+    "t": "text",
+    "o": [],
+    "a": [
+      [
+        "Da"
+      ],
+      [
+        "Signa"
+      ]
+    ]
+  },
+  {
+    "n": 203,
+    "s": "Напишите правильно рецептурные формулы:\nRp Infusi Sennae compositi 30,0 mg.\n[1] ______\n[2] ______ de băut seara",
+    "t": "text",
+    "o": [],
+    "a": [
+      [
+        "Da"
+      ],
+      [
+        "Signa"
+      ]
+    ]
+  },
+  {
+    "n": 204,
+    "s": "Напишите правильно рецептурные формулы:\nRp Infusi Florum Betulae 10,0/200 ml.\n[1] ______\n[2] ______ pentru clătire",
+    "t": "text",
+    "o": [],
+    "a": [
+      [
+        "Da"
+      ],
+      [
+        "Signa"
+      ]
+    ]
+  },
+  {
+    "n": 205,
+    "s": "Напишите правильно рецептурные формулы:\nRp Extracti Frangulae fluidi 30,0 .\n[1] ______\n[2] ______ câte 30 picături seara",
+    "t": "text",
+    "o": [],
+    "a": [
+      [
+        "Da"
+      ],
+      [
+        "Signa"
+      ]
+    ]
+  },
+  {
+    "n": 206,
+    "s": "Напишите правильно рецептурные формулы:\nRp Viridis nitentis 0,1 .\n[1] ______\n[2] ______ de prelucrat rănile",
+    "t": "text",
+    "o": [],
+    "a": [
+      [
+        "Da"
+      ],
+      [
+        "Signa"
+      ]
+    ]
+  },
+  {
+    "n": 207,
+    "s": "Напишите правильно рецептурные формулы:\nRp Indapeni 2,5.\n[1] ______\n[2] ______ câte o tabletă dimineața înainte de masă",
+    "t": "text",
+    "o": [],
+    "a": [
+      [
+        "Da tales doses nr.10 in tabulettis"
+      ],
+      [
+        "Signa"
+      ]
+    ]
+  },
+  {
+    "n": 208,
+    "s": "Напишите правильно рецептурные формулы:\nRp Acidi Acetylsalicylici 0,5.\n[1] ______\n[2] ______ câte o tabletă de 3 ori pe zi.",
+    "t": "text",
+    "o": [],
+    "a": [
+      [
+        "Da tales doses nr.10 in tabulettis"
+      ],
+      [
+        "Signa"
+      ]
+    ]
+  },
+  {
+    "n": 209,
+    "s": "Напишите правильно рецептурные формулы:\nRp Aspirini 0,5 .\n[1] ______\n[2] ______ câte o tabletă de 3 ori pe zi",
+    "t": "text",
+    "o": [],
+    "a": [
+      [
+        "Da tales doses nr.10 in tabulettis"
+      ],
+      [
+        "Signa"
+      ]
+    ]
+  },
+  {
+    "n": 210,
+    "s": "Напишите правильно рецептурные формулы:\nRp Infusi Corticis Quercus 30,0/100 ml.\n[1] ______\n[2] ______ pentru clătirea gingiilor",
+    "t": "text",
+    "o": [],
+    "a": [
+      [
+        "Da"
+      ],
+      [
+        "Signa"
+      ]
+    ]
+  },
+  {
+    "n": 211,
+    "s": "Напишите правильно рецептурные формулы:\nRp Infusi herbae Hyperici 10,0/200\n[1] ______.\n[2] ______ de băut ca ceaiul pentru digestie",
+    "t": "text",
+    "o": [],
+    "a": [
+      [
+        "Da"
+      ],
+      [
+        "Signa"
+      ]
+    ]
+  },
+  {
+    "n": 212,
+    "s": "Напишите правильно рецептурные формулы:\nRp Olei Hippophaes 30 ,0\n[1] ______\n[2] ______ extern",
+    "t": "text",
+    "o": [],
+    "a": [
+      [
+        "Da"
+      ],
+      [
+        "Signa"
+      ]
+    ]
+  },
+  {
+    "n": 213,
+    "s": "Напишите правильно рецептурные формулы:\nRp Infusi Foliorum Calendulae.\n[1] ______\n[2] ______ pentru clătire",
+    "t": "text",
+    "o": [],
+    "a": [
+      [
+        "Da"
+      ],
+      [
+        "Signa"
+      ]
+    ]
+  },
+  {
+    "n": 214,
+    "s": "Напишите правильно рецептурные формулы:\nRp Solutionis Natrii chloridi isotonica 500,0.\n[1] ______\n[2] ______ perfuzie",
+    "t": "text",
+    "o": [],
+    "a": [
+      [
+        "Da"
+      ],
+      [
+        "Signa"
+      ]
+    ]
+  },
+  {
+    "n": 215,
+    "s": "Напишите правильно рецептурные формулы:\nRp Solutionis Iodi Spirituosa de 5 % 10,0 .\n[1] ______\n[2] ______ pentru gingii",
+    "t": "text",
+    "o": [],
+    "a": [
+      [
+        "Da"
+      ],
+      [
+        "Signa"
+      ]
+    ]
+  },
+  {
+    "n": 216,
+    "s": "Напишите правильно рецептурные формулы:\nRp Extracti Valerianae obductae 0,02 .\n[1] ______\n[2] ______ câte 2 tablete de 2 ori pe zi",
+    "t": "text",
+    "o": [],
+    "a": [
+      [
+        "Da tales doses nr.10 in tabulettis"
+      ],
+      [
+        "Signa"
+      ]
+    ]
+  },
+  {
+    "n": 217,
+    "s": "Напишите правильно рецептурные формулы:\nRp Alprazoli LPH 0,5 mg.\n[1] ______\n[2] ______ câte o tabletă de 3 ori pe zi",
+    "t": "text",
+    "o": [],
+    "a": [
+      [
+        "Da tales doses nr.10 in tabulettis"
+      ],
+      [
+        "Signa"
+      ]
+    ]
+  },
+  {
+    "n": 218,
+    "s": "Напишите правильно рецептурные формулы:\nRp Halixoli 30 mg.\n[1] ______\n[2] ______ câte o tabletă de 3 ori pe zi",
+    "t": "text",
+    "o": [],
+    "a": [
+      [
+        "Da tales doses nr.10 in tabulettis"
+      ],
+      [
+        "Signa"
+      ]
+    ]
+  },
+  {
+    "n": 219,
+    "s": "Напишите правильно рецептурные формулы:\nRp Validoli 60 mg.\n[1] ______\n[2] ______ câte o tabletă sublingval în timpul durerii.",
+    "t": "text",
+    "o": [],
+    "a": [
+      [
+        "Da tales doses nr.10 in tabulettis"
+      ],
+      [
+        "Signa"
+      ]
+    ]
+  },
+  {
+    "n": 220,
+    "s": "Напишите правильно рецептурные формулы:\nRp Dexalgini 25 mg.\n[1] ______\n[2] ______ câte o tabletă în timpul durerii",
+    "t": "text",
+    "o": [],
+    "a": [
+      [
+        "Da tales doses nr.10 in tabulettis"
+      ],
+      [
+        "Signa"
+      ]
+    ]
   }
 ]

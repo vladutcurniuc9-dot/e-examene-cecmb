@@ -13,7 +13,7 @@ const romanianMedicalBank=EXAMS.find(ex=>ex.id==='romana');
 const anatomyRuTheory={
  1:{title:anatomyRuTitles.theory,questions:ANATOMY_RU_QUESTIONS,progressKey:'anatomy-ru-pdf1'},
  2:{evaluationId:'amg2-nursing',title:'Генеральный нурсинг',questions:NURSING_RU_QUESTIONS,progressKey:'nursing-ru',scope:'Смешанная форма · компьютерная часть + устная практическая часть. Здесь можно подготовиться к компьютерной части.'},
- 3:typeof LATIN_RU_QUESTIONS!=='undefined'&&{evaluationId:'amg3-latin',title:'Латинский язык с медицинской терминологией',questions:LATIN_RU_QUESTIONS,progressKey:'latin-ru',scope:'Электронная форма · сопоставление терминов и выбор ответа. Учебные ответы составлены по значениям терминов.'},
+ 3:typeof LATIN_RU_QUESTIONS!=='undefined'&&{evaluationId:'amg3-latin',title:'Латинский язык с медицинской терминологией',questions:LATIN_RU_QUESTIONS,progressKey:'latin-ru',scope:'Электронная форма · выбор ответа, сопоставление и заполнение рецептурных формул. Для заданий 21–220 использован ключ из учебного документа. Рецепты приведены как языковые упражнения.'},
  4:romanianMedicalBank&&{evaluationId:'amg4-romanian',title:'Румынский язык с медицинской терминологией',questions:romanianMedicalBank.q,progressKey:'romanian-medical-ru',scope:'Электронная форма · задания на румынском языке.',questionLanguage:'ro'}
 };
 const anatomyRuCurrent=()=>U&&((U.program||'AMG')==='AMG'&&U.language==='ru')?anatomyRuTheory[U.year]:null;
@@ -65,6 +65,7 @@ function anatomyRuStart(mode,n){
  if(!list.length)return anatomyRuMenu('В этом режиме пока нет вопросов.');
  const orders={};
  for(const q of list){
+  if(q.t==='text')continue;
   const sequence=U.year===2&&q.t==='order'||theory.progressKey==='latin-ru'&&q.t==='match';
   if(!sequence&&(mode==='ordered'||mode==='single'))continue;
   const indexes=ident(q.o.length),order=shuffle(indexes.slice());
@@ -74,6 +75,8 @@ function anatomyRuStart(mode,n){
  anatomyRuSession={theory,mode,list,index:0,review:mode!=='exam',shown:false,answers:{},results:{},orders};
  anatomyRuQuestion();
 }
+
+const anatomyRuTextComplete=(q,answers)=>q.a.every((_,i)=>!!answers?.[i]?.trim());
 
 function anatomyRuQuestion(keepPosition=false){
  const session=anatomyRuSession;
@@ -88,12 +91,13 @@ function anatomyRuQuestion(keepPosition=false){
  const locked=session.shown||session.mode==='exam'&&session.review;
  const letters='ABCDEFGHIJKLMNOPQRSTUVWXYZ';
  const disabled=locked?'disabled':'';
- const complete=q.t==='single'?Number.isInteger(selected):q.t==='match'?q.l.every((_,i)=>Number.isInteger(selected?.[i])):q.t==='order'?selected?.length===q.o.length:!!selected?.length;
- const kind={single:'Один правильный ответ',multi:'Несколько правильных ответов',match:'Установите соответствие',order:'Установите порядок'}[q.t];
+ const complete=q.t==='text'?anatomyRuTextComplete(q,selected):q.t==='single'?Number.isInteger(selected):q.t==='match'?q.l.every((_,i)=>Number.isInteger(selected?.[i])):q.t==='order'?selected?.length===q.o.length:!!selected?.length;
+ const kind={single:'Один правильный ответ',multi:'Несколько правильных ответов',match:'Установите соответствие',order:'Установите порядок',text:'Заполните пропуски'}[q.t];
  const choice=q.t==='single'||q.t==='multi';
  const language=session.theory.questionLanguage?` lang="${session.theory.questionLanguage}"`:'';
  const optionMedia=(i,k)=>q.optionImages?`<img src="${q.optionImages[i]}" alt="Изображение ${letters[k]}" width="160" style="max-width:100%;height:auto;display:block" decoding="async">`:esc(q.o[i]);
- const options=q.t==='match'?q.l.map((value,k)=>`<label class="mrow"><span${language}>${esc(value)}</span><select data-ru-match="${k}" ${disabled}><option value="">— выберите —</option>${order.map((i,j)=>`<option value="${i}"${language} ${selected?.[k]===i?'selected':''}>${letters[j]}) ${esc(q.o[i])}</option>`).join('')}</select></label>`).join('')
+ const options=q.t==='text'?q.a.map((_,i)=>`<label class="mrow"><span>Пропуск [${i+1}]</span><input data-ru-text="${i}" lang="la" value="${esc(selected?.[i]||'')}" maxlength="180" autocomplete="off" autocapitalize="none" spellcheck="false" ${locked?'readonly':''}></label>`).join('')
+ :q.t==='match'?q.l.map((value,k)=>`<label class="mrow"><span${language}>${esc(value)}</span><select data-ru-match="${k}" ${disabled}><option value="">— выберите —</option>${order.map((i,j)=>`<option value="${i}"${language} ${selected?.[k]===i?'selected':''}>${letters[j]}) ${esc(q.o[i])}</option>`).join('')}</select></label>`).join('')
  :order.map((i,k)=>{
   const position=Array.isArray(selected)?selected.indexOf(i):-1;
   const active=selected===i||position>=0;
@@ -101,7 +105,7 @@ function anatomyRuQuestion(keepPosition=false){
   return `<button class="opt ${state}" ${choice?`data-choice="${q.t}"`:''} aria-pressed="${active}" data-ru-anatomy="pick" data-index="${i}" ${disabled}><b>${q.t==='order'&&active?position+1:letters[k]}</b><span${language}>${optionMedia(i,k)}</span>${choice?'<span class="choice-mark" aria-hidden="true"></span>':''}</button>`;
  }).join('');
  const correct=judge(q,ident(q.o.length),selected);
- const answer=q.t==='single'?q.o[q.a]:q.t==='match'?q.l.map((l,i)=>l+' → '+q.o[q.a[i]]).join('\n'):q.a.map(i=>q.optionImages?'Изображение '+letters[order.indexOf(i)]:q.o[i]).join(q.t==='order'?' → ':'\n');
+ const answer=q.t==='text'?q.a.map((values,i)=>`[${i+1}] ${values[0]}`).join('\n'):q.t==='single'?q.o[q.a]:q.t==='match'?q.l.map((l,i)=>l+' → '+q.o[q.a[i]]).join('\n'):q.a.map(i=>q.optionImages?'Изображение '+letters[order.indexOf(i)]:q.o[i]).join(q.t==='order'?' → ':'\n');
  const result=locked?`<div class="fb ${correct?'ok':'bad'}" role="status" style="white-space:pre-line">${correct?'Верно ✓':`Правильный ответ: ${esc(answer)}`}</div>`:'';
  let actions='';
  if(locked||!session.review)actions=`<button class="pill" data-ru-anatomy="advance">${last?(session.review?'Завершить':'Сдать экзамен'):'Следующий вопрос'}</button>`;
@@ -182,6 +186,16 @@ async function anatomyRuPlates(index=0){
 document.body.addEventListener('input',event=>{
  const theory=anatomyRuCurrent();
  if(!theory)return;
+ const slot=event.target.dataset.ruText,session=anatomyRuSession;
+ if(slot!==undefined&&session?.theory===theory&&!session.shown&&!(session.mode==='exam'&&session.review)){
+  const q=session.list[session.index];
+  if(q.t!=='text')return;
+  const answers=session.answers[q.n]||=(q.a.map(()=>''));
+  answers[Number(slot)]=event.target.value;
+  const check=$('#main [data-ru-anatomy="check"]');
+  if(check)check.disabled=!anatomyRuTextComplete(q,answers);
+  return;
+ }
  if(event.target.id!=='anatomy-ru-search')return;
  const query=event.target.value.trim().toLocaleLowerCase('ru');
  const matches=query?theory.questions.filter(q=>/^\d+$/.test(query)?q.n===Number(query):`${q.s} ${q.case||''}`.toLocaleLowerCase('ru').includes(query)):[];
