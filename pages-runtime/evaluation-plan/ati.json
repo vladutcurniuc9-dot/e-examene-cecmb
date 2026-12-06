@@ -2,6 +2,8 @@
   "ro": "Anestezie și terapie intensivă cu îngrijirea pacientului critic",
   "document": {"title": "Suport teoretic ATI", "file": "suport-teoretic-ati.pdf"},
   "publishedOn": "2026-12-06",
+  "releaseGroup": "ro:ati",
+  "releaseTitle": "Suport teoretic ATI · Anestezie și terapie intensivă",
   "placements": [
     {"id": "am3-ati", "program": "AM", "year": 3},
     {"id": "amg5-ati", "program": "AMG", "year": 5}

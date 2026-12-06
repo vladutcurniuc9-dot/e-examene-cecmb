@@ -102,7 +102,7 @@ function addUpdatedNursing(html,source){
 
 function addAtiSupport(html,runtime,source){
  const filename=path.join(runtime,'evaluation-plan','ati.json');
- const {ro,document,publishedOn,placements}=JSON.parse(fs.readFileSync(filename,'utf8'));
+ const {ro,document,publishedOn,placements,releaseGroup,releaseTitle}=JSON.parse(fs.readFileSync(filename,'utf8'));
  if(!fs.existsSync(path.join(source,document.file)))throw Error('Missing ATI study support PDF');
  const plan=/const EVALUATION_PLAN=(\{[^\r\n]+\});(?=\/\* Publication state)/;
  if(!plan.test(html))throw Error('Missing evaluation plan for ATI study support');
@@ -110,7 +110,7 @@ function addAtiSupport(html,runtime,source){
   const data=JSON.parse(serialized);
   for(const placement of placements){
    if(data.items.some(item=>item.id===placement.id))continue;
-   data.items.push({...placement,semester:1,language:'ro',category:'existing',format:'support',banks:[],ro,document,publishedOn});
+   data.items.push({...placement,semester:1,language:'ro',category:'existing',format:'support',banks:[],ro,document,publishedOn,releaseGroup,releaseTitle});
   }
   return 'const EVALUATION_PLAN='+JSON.stringify(data).replaceAll('<','\\u003c')+';';
  });

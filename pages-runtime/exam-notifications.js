@@ -5,7 +5,7 @@ function collectExamReleases(plan,banks,specials){
   const semester=row.semester||1;
   const id=[language,row.program,row.year,semester,row.id].join(':');
   targets.set(id,{id,rowId:row.id,group:row.releaseGroup||id,program:row.program,year:row.year,
-   semester,language,title:language==='ru'?(row.ru||row.ro):row.ro,publishedOn:publishedOn||row.publishedOn||'',
+   semester,language,title:language==='ru'?(row.ru||row.ro):(row.releaseTitle||row.ro),publishedOn:publishedOn||row.publishedOn||'',
    pdf:row.document?.file});
  }
  for(const row of plan){
@@ -64,13 +64,16 @@ function installExamNotifications(legacyIds,revisions={},baseline={}){
  const announcements=[...groups.values()].reverse().map(notice=>{
   const edited=notice.targets.some(target=>target.edited);
   const changed=notice.targets.filter(target=>target.edited||!baseline[target.id]).map(target=>revisions[target.id]).filter(Boolean).sort();
-  return {...notice,edited,key:notice.group+(changed.length?':'+changed.join(':'):'')};
+  const previousKeys=notice.targets.filter(target=>target.id!==notice.group&&!baseline[target.id]&&revisions[target.id])
+   .map(target=>target.id+':'+revisions[target.id]);
+  return {...notice,edited,previousKeys,key:notice.group+(changed.length?':'+changed.join(':'):'')};
  }).sort((a,b)=>Number(b.edited)-Number(a.edited)||b.publishedOn.localeCompare(a.publishedOn));
  const localized=(ro,ru)=>studyText(ro,ru);
  const active=()=>!!U?.id&&!!U.year&&!U.guest;
  const currentLanguage=()=>studyRussian()?'ru':'ro';
  const state=()=>P?.examNotices||{};
- const visible=()=>announcements.filter(item=>item.language===currentLanguage()&&state()[item.key]!==2);
+ const status=item=>Math.max(state()[item.key]||0,...item.previousKeys.map(key=>state()[key]||0));
+ const visible=()=>announcements.filter(item=>item.language===currentLanguage()&&status(item)!==2);
  const scopeLabel=target=>localized(
   `${target.program} · anul ${target.year} · semestrul ${target.semester}`,
   `${target.program} · ${target.year} курс · ${target.semester} семестр`);
@@ -90,7 +93,7 @@ function installExamNotifications(legacyIds,revisions={},baseline={}){
  function render(open=false,message=''){
   if(!active())return '';
   const list=visible();
-  const unread=list.filter(item=>!state()[item.key]).length;
+  const unread=list.filter(item=>!status(item)).length;
   const title=copy.region();
   return `<section class="glass exam-notices" id="exam-notifications" aria-label="${title}">
    <details ${open?'open':''}>
@@ -100,7 +103,7 @@ function installExamNotifications(legacyIds,revisions={},baseline={}){
     <div class="exam-notice-list">
      ${active()&&unread?`<button class="pill gh" data-exam-notice="read-all">${copy.markAll()}</button>`:''}
      ${list.length?list.map(item=>{
-      const target=accessibleTarget(item),read=state()[item.key]===1;
+      const target=accessibleTarget(item),read=status(item)===1;
       const pdf=item.pdf&&item.group==='ro:orl'?
        `<a class="pill gh" href="${evaluationDocumentHref({file:item.pdf})}" target="_blank" rel="noopener noreferrer">${localized('PDF original cu răspunsuri ↗','PDF с ответами ↗')}</a>`:'';
       return `<article class="exam-notice-item" data-notice-id="${esc(item.key)}">
@@ -178,7 +181,7 @@ function installExamNotifications(legacyIds,revisions={},baseline={}){
   if(!button||!active())return;
   const list=visible(),action=button.dataset.examNotice;
   if(action==='read-all'){
-   apply(list.filter(item=>!state()[item.key]),1);
+   apply(list.filter(item=>!status(item)),1);
    return refresh(localized('Notificările au fost marcate ca citite.','Уведомления отмечены как прочитанные.'),0);
   }
   const id=button.closest('[data-notice-id]')?.dataset.noticeId;
