@@ -10,6 +10,7 @@ const runtimeScripts=[
  ['/* Shared features for every study section; no question banks are added here. */','study-community.js'],
  ['/* Publication state stays separate from the curriculum: placeholders contain no questions. */','evaluation-plan.js'],
  ['/* Source-linked nursing illustrations. Keep original option indices through shuffling. */','nursing-general.js'],
+ ['/* Shared Russian-language practice for AMG. Anatomy plates are exclusive to year 1. */','anatomy-ru.js'],
  ['function startCmbIntro(){','cmb-intro.js'],
 ];
 
@@ -117,6 +118,11 @@ function updateHtml(html,runtime){
   return '<style>'+fs.readFileSync(path.join(runtime,'motion.css'),'utf8')+'</style>';
  });
  if(hits.size!==runtimeScripts.length+1)throw Error('Missing runtime sections in the generated study site');
+ const latin=path.join(runtime,'latin-ru-questions.json');
+ if(fs.existsSync(latin)){
+  const data=JSON.stringify(JSON.parse(fs.readFileSync(latin,'utf8'))).replaceAll('<','\\u003c');
+  html=html.replace('<script>const ANATOMY_RU_QUESTIONS=',`<script>const LATIN_RU_QUESTIONS=${data};</script><script>const ANATOMY_RU_QUESTIONS=`);
+ }
  return removeLegacyRipple(html).replace('function orlReleaseNotice(){','function orlReleaseNotice(){\n if(!U?.id||U.guest||!U.year)return "";');
 }
 

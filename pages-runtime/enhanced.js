@@ -56,7 +56,7 @@ let cloudBase=null,practiceResetUser=null,practiceResetCheck=null;
 const practiceGeneration=data=>Number(data?._practiceReset)||0;
 const practiceL=(ro,ru)=>U?.language==='ru'?ru:ro;
 function clearLocalPractice(userId){
-  for(const key of ['anatomy-ru-pdf1','nursing-ru','romanian-medical-ru','calculator-am1']){
+  for(const key of ['anatomy-ru-pdf1','nursing-ru','latin-ru','romanian-medical-ru','calculator-am1']){
     const storageKey='cecmb:'+key+':'+userId;
     try{
       const data=JSON.parse(localStorage.getItem(storageKey))||{};

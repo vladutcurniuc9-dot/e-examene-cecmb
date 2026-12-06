@@ -42,6 +42,8 @@ function examRevisions(html,read){
   if(!bank.retiredAMG&&!rows.some(row=>row.program==='AMG'&&row.banks.includes(bank.id)))revisions[`ro:AMG:${bank.y}:${bank.s}:existing-${bank.id}`]=bankHashes.get(bank.id);
  }
  const ru=scriptData('ANATOMY_RU_QUESTIONS','const anatomyRuTitles');
+ const latin=scripts.find(script=>script.startsWith('const LATIN_RU_QUESTIONS='));
+ if(latin)revisions['ru:AMG:3:1:amg3-latin']=hash(latin);
  if(ru){
   const theory=ru.split(';const NURSING_RU_QUESTIONS=');
   revisions['ru:AMG:1:1:existing-anatomie-teorie']=hash(theory[0]);
