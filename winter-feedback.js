@@ -22,9 +22,7 @@
   const main=$('#main');
   if(!U?.year||!main||main.querySelector('#exam-feedback-card,#statistics-confirm'))return;
   const anchor=main.querySelector('#exam-materials-card,#exam-notifications');
-  const flakes=Array.from({length:9},(_,i)=>`<i style="--x:${[3,8,13,18,82,87,92,96,99][i]}%;--s:${i%3+2}px;--delay:-${i*2.7}s;--duration:${17+i*2}s"></i>`).join('');
   const card=`<section id="exam-feedback-card" class="glass" aria-labelledby="exam-feedback-title">
-   <div class="cmb-winter-flakes" aria-hidden="true">${flakes}</div>
    <h2 id="exam-feedback-title">💬 ${label()}</h2>
    <p>${studyText('Lasă un sfat pentru următoarea promoție sau spune ce ar trebui îmbunătățit pe platformă.','Оставьте совет следующему курсу или расскажите, что стоит улучшить на платформе.')}</p>
    <div class="row">${button('write',signedIn()?studyText('Trimite un mesaj','Отправить сообщение'):studyText('Conectează-te pentru a trimite','Войдите, чтобы отправить'), '')}
@@ -72,7 +70,7 @@
   if(!signedIn()){if(U?.guest)void logoutAccount();return;}
   const account=U.id;
   view(`<h1>${label()}</h1><form id="exam-feedback-form" class="glass" aria-describedby="exam-feedback-privacy">
-   <p id="exam-feedback-privacy">${studyText('Sfaturile aprobate apar fără nume pentru colegi. Administratorul poate vedea cine a trimis mesajul. Feedbackul despre platformă rămâne privat.','Одобренные советы показываются другим учащимся без имени. Администратор видит автора сообщения. Отзыв о платформе остаётся закрытым.')}</p>
+   <p id="exam-feedback-privacy">${studyText('Sfaturile aprobate apar fără nume. Numai administratorul poate consulta mesajul și contul asociat.','Одобренные советы публикуются без имени. Только администратор может просмотреть сообщение и связанный с ним аккаунт.')}</p>
    <label for="exam-feedback-subject">${studyText('Disciplina (necesară pentru un sfat)','Предмет (обязателен для совета)')}</label>
    <input id="exam-feedback-subject" name="subject" maxlength="120" value="${esc(subject)}">
    <label for="exam-feedback-advice">${studyText('Sfat pentru următoarea promoție','Совет следующему курсу')}</label>
@@ -187,15 +185,9 @@
   }
  });
  document.head.insertAdjacentHTML('beforeend',`<style>
-  body:has(#exam-feedback-card){background:radial-gradient(ellipse at 87% 5%,#60a5fa30,transparent 46%),radial-gradient(ellipse at 10% 0%,#2265b7,transparent 55%),linear-gradient(145deg,#133f93,#07183e 80%)}
   #exam-feedback-card{border-color:#95dbff79;margin-block:.9rem}
   #exam-feedback-form label,[data-exam-feedback-moderation] label{display:block;margin:.7rem 0 .25rem;font-weight:700}
   #exam-feedback-form textarea,[data-exam-feedback-moderation] textarea{width:100%;padding:.7rem;border-radius:12px;border:1px solid #75b7ff;background:#0b2453;color:#fff;font:inherit;resize:vertical}
   .exam-feedback-message{white-space:pre-wrap;overflow-wrap:anywhere}
-  .cmb-winter-flakes{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;opacity:.33}
-  .cmb-winter-flakes i{position:absolute;top:-8px;left:var(--x);width:var(--s);height:var(--s);border-radius:50%;background:#e4f5ff;animation:cmb-snow-fall var(--duration) linear var(--delay) infinite}
-  @keyframes cmb-snow-fall{to{transform:translate3d(24px,102vh,0)}}
-  @media(max-width:600px){.cmb-winter-flakes{opacity:.22}.cmb-winter-flakes i:nth-child(even){display:none}}
-  @media(prefers-reduced-motion:reduce){.cmb-winter-flakes{display:none}}
  </style>`);
 })();
